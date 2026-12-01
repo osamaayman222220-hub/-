@@ -4,8 +4,8 @@
 // ============================================================================
 
 window.CARAK_CONFIG = {
-  SUPABASE_URL: "https://your-project-id.supabase.co",
-  SUPABASE_ANON_KEY: "your-anon-key",
+  SUPABASE_URL: "https://zgadatffggaolxpezpme.supabase.co",
+  SUPABASE_ANON_KEY: "sb_publishable_8A2B2wI9V1ftJajz3TIywA_uPi0Deuj",
   DEFAULT_LOCALE: "ar",
   CURRENCY_AR: "ج.م",
   CURRENCY_EN: "EGP"
