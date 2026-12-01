@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CARAK – كارك | منصة قطع غيار وخدمات السيارات في مصر</title>
+  <meta name="description" content="كارك – منصتك المتكاملة لشراء قطع غيار السيارات الأصلية وحجز خدمات الصيانة في جميع أنحاء مصر.">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main id="home-page">
+
+    <!-- ========================================================
+         HERO 3D SECTION
+    ======================================================== -->
+    <section class="hero3d-section" id="hero3d">
+      <!-- Three.js Canvas -->
+      <canvas id="hero-canvas" class="hero3d-canvas" aria-hidden="true"></canvas>
+
+      <!-- Static fallback (shown if WebGL unavailable) -->
+      <div id="hero-fallback" class="hero3d-fallback" style="display:none;"></div>
+
+      <!-- Dark overlay gradient -->
+      <div class="hero3d-overlay"></div>
+
+      <!-- DB Banner slot (controlled by admin) -->
+      <div id="hero-admin-banner" class="hero3d-admin-banner" style="display:none;">
+        <img id="hero-banner-img" src="" alt="Banner">
+      </div>
+
+      <!-- Content -->
+      <div class="container hero3d-content">
+        <div class="hero3d-text">
+          <span class="hero3d-tag hero3d-animate">🏆 الأول في مصر لقطع الغيار</span>
+          <h1 class="hero3d-title hero3d-animate">
+            كل ما تحتاجه<br>
+            <span class="hero3d-title-accent">لسيارتك</span> في مكان واحد
+          </h1>
+          <p class="hero3d-subtitle hero3d-animate">
+            قطع غيار موثوقة، وخدمات صيانة وتركيب باحترافية<br class="desktop-only">
+            في جميع أنحاء مصر مع ضمان حقيقي
+          </p>
+          <div class="hero3d-btns hero3d-animate">
+            <a href="products.html" class="btn btn-primary btn-hero">
+              <span>🔍</span> تصفح قطع الغيار
+            </a>
+            <a href="services.html" class="btn btn-hero-outline">
+              <span>🔧</span> اكتشف خدماتنا
+            </a>
+          </div>
+          <!-- Quick stats -->
+          <div class="hero3d-stats hero3d-animate">
+            <div class="hero-stat">
+              <span class="hero-stat-num">+15,000</span>
+              <span class="hero-stat-label">قطعة غيار</span>
+            </div>
+            <div class="hero-stat-divider"></div>
+            <div class="hero-stat">
+              <span class="hero-stat-num">+200</span>
+              <span class="hero-stat-label">ماركة سيارة</span>
+            </div>
+            <div class="hero-stat-divider"></div>
+            <div class="hero-stat">
+              <span class="hero-stat-num">+5000</span>
+              <span class="hero-stat-label">عميل راضٍ</span>
+            </div>
+            <div class="hero-stat-divider"></div>
+            <div class="hero-stat">
+              <span class="hero-stat-num">27</span>
+              <span class="hero-stat-label">محافظة شحن</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Scroll indicator -->
+      <div class="hero3d-scroll-hint" aria-hidden="true">
+        <div class="scroll-mouse"><div class="scroll-wheel"></div></div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         SMART SEARCH
+    ======================================================== -->
+    <section class="container smart-search-wrap">
+      <div class="smart-search-card reveal-on-scroll">
+        <div class="smart-search-head">
+          <div>
+            <h2 style="margin:0;font-size:20px;font-weight:900;">🚗 البحث الذكي عن قطع الغيار</h2>
+            <p style="margin:4px 0 0;font-size:12px;color:#64748b;">ابحث بالسيارة، رقم القطعة، أو الشركة المصنعة لعرض القطع المتوافقة</p>
+          </div>
+          <a href="account.html#cars" class="btn btn-outline btn-sm">💾 حفظ سيارتي</a>
+        </div>
+        <form id="smart-search-form" class="smart-search-grid">
+          <input type="text" id="ss-query"      class="form-control" placeholder="اسم قطعة الغيار (مثال: تيل فرامل)">
+          <input type="text" id="ss-part"       class="form-control" placeholder="رقم القطعة (Part Number)">
+          <select id="ss-car-brand"             class="form-control"><option value="">ماركة السيارة</option></select>
+          <select id="ss-car-model"             class="form-control"><option value="">موديل السيارة</option></select>
+          <select id="ss-part-brand"            class="form-control"><option value="">الشركة المصنعة</option></select>
+          <button type="submit" class="btn btn-primary" style="grid-column:span 3;">🔍 ابحث عن القطع المتوافقة</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- DB Notice -->
+    <div id="db-setup-notice" class="container" style="display:none;margin-top:20px;">
+      <div class="alert alert-warn">
+        <strong>تنبيه الإعداد:</strong> قاعدة البيانات Supabase غير مربوطة بعد. أضف بيانات المشروع في <code>js/config.js</code> ونفذ ملفات SQL في <code>supabase/migrations/</code> لعرض المنتجات الحية.
+      </div>
+    </div>
+
+    <!-- ========================================================
+         TRUST BAR
+    ======================================================== -->
+    <section class="trust-bar reveal-on-scroll">
+      <div class="container trust-bar-inner">
+        <div class="trust-item">
+          <span class="trust-icon">🛡️</span>
+          <div>
+            <strong>قطع غيار أصلية 100%</strong>
+            <span>ضمان حقيقي واستبدال</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon">🚚</span>
+          <div>
+            <strong>شحن سريع لكل مصر</strong>
+            <span>27 محافظة خلال 48 ساعة</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon">🔧</span>
+          <div>
+            <strong>تركيب احترافي</strong>
+            <span>فنيون معتمدون بخبرة +10 سنوات</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon">💳</span>
+          <div>
+            <strong>دفع مرن</strong>
+            <span>عند الاستلام · Vodafone Cash · InstaPay</span>
+          </div>
+        </div>
+        <div class="trust-item">
+          <span class="trust-icon">↩️</span>
+          <div>
+            <strong>استرجاع مجاني</strong>
+            <span>خلال 14 يوماً بدون أسئلة</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         CATEGORIES (15 sections)
+    ======================================================== -->
+    <section class="section container">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">أقسام قطع الغيار</h2>
+          <p style="margin:4px 0 0;font-size:13px;color:#64748b;">اختر القسم المناسب لسيارتك</p>
+        </div>
+        <a href="categories.html" class="section-link">عرض الكل ←</a>
+      </div>
+      <!-- Dynamic categories from DB -->
+      <div id="home-categories" class="categories-grid reveal-on-scroll"></div>
+      <!-- Static fallback when DB not connected -->
+      <div id="static-categories" class="categories-grid" style="display:none;">
+        <a href="products.html?category=engine-parts" class="category-card">
+          <div class="category-icon">⚙️</div><strong>قطع المحرك</strong>
+        </a>
+        <a href="products.html?category=brakes" class="category-card">
+          <div class="category-icon">🔴</div><strong>الفرامل</strong>
+        </a>
+        <a href="products.html?category=suspension" class="category-card">
+          <div class="category-icon">🔩</div><strong>العفشة والتعليق</strong>
+        </a>
+        <a href="products.html?category=electrical" class="category-card">
+          <div class="category-icon">⚡</div><strong>الكهرباء والبطاريات</strong>
+        </a>
+        <a href="products.html?category=filters" class="category-card">
+          <div class="category-icon">🌀</div><strong>الفلاتر</strong>
+        </a>
+        <a href="products.html?category=oils-fluids" class="category-card">
+          <div class="category-icon">🛢️</div><strong>الزيوت والسوائل</strong>
+        </a>
+        <a href="products.html?category=lighting" class="category-card">
+          <div class="category-icon">💡</div><strong>الإضاءة والكشافات</strong>
+        </a>
+        <a href="products.html?category=tires-wheels" class="category-card">
+          <div class="category-icon">🚗</div><strong>الإطارات والجنوط</strong>
+        </a>
+        <a href="products.html?category=body-parts" class="category-card">
+          <div class="category-icon">🏗️</div><strong>الهيكل الخارجي</strong>
+        </a>
+        <a href="products.html?category=accessories" class="category-card">
+          <div class="category-icon">🎁</div><strong>الإكسسوارات</strong>
+        </a>
+        <a href="products.html?category=cooling-ac" class="category-card">
+          <div class="category-icon">❄️</div><strong>التبريد والتكييف</strong>
+        </a>
+        <a href="products.html?category=transmission" class="category-card">
+          <div class="category-icon">⚙️</div><strong>ناقل الحركة والفتيس</strong>
+        </a>
+        <a href="products.html?category=belts-pumps" class="category-card">
+          <div class="category-icon">🔄</div><strong>السيور والطلمبات</strong>
+        </a>
+        <a href="products.html?category=exhaust" class="category-card">
+          <div class="category-icon">💨</div><strong>الشكمان والعادم</strong>
+        </a>
+        <a href="products.html?category=interior" class="category-card">
+          <div class="category-icon">🪑</div><strong>الصالون الداخلي</strong>
+        </a>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         OFFERS & DEALS
+    ======================================================== -->
+    <section id="sec-deals" class="section offers-section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title" style="color:#fff;">🔥 العروض والخصومات</h2>
+            <p style="margin:4px 0 0;font-size:13px;color:#94a3b8;">عروض محدودة المدة على أفضل قطع الغيار</p>
+          </div>
+          <a href="products.html?deals=true" class="section-link" style="color:#fbbf24;">عرض الكل ←</a>
+        </div>
+        <!-- Countdown timer -->
+        <div class="offers-countdown reveal-on-scroll">
+          <span style="color:#94a3b8;font-size:13px;">⏱️ تنتهي العروض خلال:</span>
+          <div class="countdown-blocks">
+            <div class="countdown-block"><span id="cd-hours">12</span><label>ساعة</label></div>
+            <div class="countdown-sep">:</div>
+            <div class="countdown-block"><span id="cd-mins">00</span><label>دقيقة</label></div>
+            <div class="countdown-sep">:</div>
+            <div class="countdown-block"><span id="cd-secs">00</span><label>ثانية</label></div>
+          </div>
+        </div>
+        <div id="home-deals" class="products-grid reveal-on-scroll"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         BEST SELLERS
+    ======================================================== -->
+    <section id="sec-best" class="section container">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">⭐ الأكثر مبيعاً</h2>
+          <p style="margin:4px 0 0;font-size:13px;color:#64748b;">القطع التي يثق بها آلاف العملاء</p>
+        </div>
+        <a href="products.html?sort=best" class="section-link">عرض الكل ←</a>
+      </div>
+      <div id="home-best" class="products-grid reveal-on-scroll"></div>
+    </section>
+
+    <!-- ========================================================
+         NEW ARRIVALS
+    ======================================================== -->
+    <section id="sec-new" class="section container">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">✨ أحدث قطع الغيار</h2>
+          <p style="margin:4px 0 0;font-size:13px;color:#64748b;">وصل حديثاً إلى مستودعاتنا</p>
+        </div>
+        <a href="products.html?sort=new" class="section-link">عرض الكل ←</a>
+      </div>
+      <div id="home-new" class="products-grid reveal-on-scroll"></div>
+    </section>
+
+    <!-- ========================================================
+         FEATURED
+    ======================================================== -->
+    <section id="sec-featured" class="section container">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">🏆 القطع المميزة</h2>
+          <p style="margin:4px 0 0;font-size:13px;color:#64748b;">اختيار خبرائنا لأفضل القطع جودةً وسعراً</p>
+        </div>
+        <a href="products.html?featured=true" class="section-link">عرض الكل ←</a>
+      </div>
+      <div id="home-featured" class="products-grid reveal-on-scroll"></div>
+    </section>
+
+    <!-- ========================================================
+         MY CAR SECTION (banner CTA)
+    ======================================================== -->
+    <section class="mycar-cta-section reveal-on-scroll">
+      <div class="container mycar-cta-inner">
+        <div class="mycar-cta-text">
+          <h2>🚗 اختر سيارتك وشوف القطع المتوافقة</h2>
+          <p>حدد ماركة وموديل وسنة سيارتك وسنعرض لك القطع التي تناسبها فقط – بدون بحث مضيّع للوقت.</p>
+        </div>
+        <a href="account.html#cars" class="btn btn-primary btn-lg">تحديد سيارتي الآن ←</a>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         CAR SERVICES  (16 services)
+    ======================================================== -->
+    <section class="services-banner-section">
+      <div class="container">
+        <div class="section-head" style="margin-bottom:32px;">
+          <div>
+            <h2 class="section-title" style="color:#fff;">🔧 خدمات السيارات الاحترافية</h2>
+            <p style="margin:4px 0 0;font-size:13px;color:#94a3b8;">فنيون معتمدون · مواعيد مرنة · أسعار شفافة</p>
+          </div>
+          <a href="services.html" class="section-link" style="color:#ef4444;">عرض كل الخدمات ←</a>
+        </div>
+
+        <!-- Dynamic services grid (from DB) -->
+        <div id="home-services" class="services-grid reveal-on-scroll"></div>
+
+        <!-- Static fallback services -->
+        <div id="static-services" class="services-grid-full" style="display:none;">
+          <div class="service-card-dark">
+            <div class="service-icon-wrap">🔄</div>
+            <h3>الصيانة الدورية</h3>
+            <p>فحص شامل + تغيير الزيت + الفلاتر</p>
+            <div class="service-footer">
+              <span class="service-price">من 350 ج.م</span>
+              <a href="services.html" class="btn btn-sm" style="background:#fff;color:#0b172a;">احجز الآن</a>
+            </div>
+          </div>
+          <div class="service-card-dark">
+            <div class="service-icon-wrap">🛢️</div>
+            <h3>تغيير زيت المحرك</h3>
+            <p>تغيير الزيت مع فلتر الزيت والفحص</p>
+            <div class="service-footer">
+              <span class="service-price">من 180 ج.م</span>
+              <a href="services.html" class="btn btn-sm" style="background:#fff;color:#0b172a;">احجز الآن</a>
+            </div>
+          </div>
+          <div class="service-card-dark">
+            <div class="service-icon-wrap">💻</div>
+            <h3>فحص كمبيوتر السيارة</h3>
+            <p>تشخيص الأعطال الكهربائية والإلكترونية</p>
+            <div class="service-footer">
+              <span class="service-price">من 150 ج.م</span>
+              <a href="services.html" class="btn btn-sm" style="background:#fff;color:#0b172a;">احجز الآن</a>
+            </div>
+          </div>
+          <div class="service-card-dark">
+            <div class="service-icon-wrap">🔴</div>
+            <h3>صيانة الفرامل</h3>
+            <p>فحص وتبديل تيالي وأقراص الفرامل</p>
+            <div class="service-footer">
+              <span class="service-price">حسب الحالة</span>
+              <a href="services.html" class="btn btn-sm" style="background:#fff;color:#0b172a;">احجز الآن</a>
+            </div>
+          </div>
+          <div class="service-card-dark">
+            <div class="service-icon-wrap">❄️</div>
+            <h3>صيانة التكييف</h3>
+            <p>شحن فريون + فحص الكمبروسر والمكثف</p>
+            <div class="service-footer">
+              <span class="service-price">من 250 ج.م</span>
+              <a href="services.html" class="btn btn-sm" style="background:#fff;color:#0b172a;">احجز الآن</a>
+            </div>
+          </div>
+          <div class="service-card-dark">
+            <div class="service-icon-wrap">⚙️</div>
+            <h3>تركيب قطع الغيار</h3>
+            <p>تركيب احترافي لأي قطعة اشتريتها</p>
+            <div class="service-footer">
+              <span class="service-price">حسب القطعة</span>
+              <a href="services.html" class="btn btn-sm" style="background:#fff;color:#0b172a;">احجز الآن</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         WHY CARAK (features strip)
+    ======================================================== -->
+    <section class="why-section section container reveal-on-scroll">
+      <div class="section-head">
+        <h2 class="section-title">لماذا CARAK – كارك؟</h2>
+      </div>
+      <div class="why-grid">
+        <div class="why-card">
+          <div class="why-icon">🏷️</div>
+          <h3>أسعار تنافسية</h3>
+          <p>نقارن الأسعار لضمان أفضل سعر لك دون تنازل عن الجودة.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">✅</div>
+          <h3>قطع غيار مضمونة</h3>
+          <p>جميع القطع أصلية أو معتمدة بضمان استبدال أو استرجاع.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">🔍</div>
+          <h3>بحث ذكي بالسيارة</h3>
+          <p>اختر سيارتك وشوف القطع المتوافقة معها مباشرةً.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">🚀</div>
+          <h3>تسليم سريع</h3>
+          <p>شحن خلال 24-48 ساعة لجميع محافظات مصر.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">🛠️</div>
+          <h3>خدمة تركيب</h3>
+          <p>لا تحتاج لورشة أخرى – فنيونا يركبون القطع بنفسهم.</p>
+        </div>
+        <div class="why-card">
+          <div class="why-icon">📞</div>
+          <h3>دعم فني متخصص</h3>
+          <p>فريق دعم متخصص في السيارات للإجابة على استفساراتك.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         CUSTOMER REVIEWS
+    ======================================================== -->
+    <section class="section container">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title">💬 آراء العملاء</h2>
+          <p style="margin:4px 0 0;font-size:13px;color:#64748b;">تقييمات حقيقية من عملاء وثّقنا تجربتهم</p>
+        </div>
+        <a href="reviews.html" class="section-link">عرض الكل ←</a>
+      </div>
+      <div id="home-reviews" class="reviews-grid reveal-on-scroll"></div>
+      <!-- Static fallback reviews -->
+      <div id="static-reviews" class="reviews-grid" style="display:none;">
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">«وصلت قطعة الغيار في نفس اليوم وكانت أصلية 100%. خدمة ممتازة وسعر معقول جداً مقارنة بالسوق.»</p>
+          <div class="review-author">
+            <div class="review-avatar">م</div>
+            <div><strong>محمد عبدالرحمن</strong><br><span style="font-size:11px;color:#64748b;">كورولا 2019 · القاهرة</span></div>
+          </div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">★★★★★</div>
+          <p class="review-text">«أفضل موقع لقطع غيار في مصر. سهولة في البحث واختيار القطعة المناسبة لسيارتي. ينصح به!»</p>
+          <div class="review-author">
+            <div class="review-avatar">ا</div>
+            <div><strong>أحمد سامي</strong><br><span style="font-size:11px;color:#64748b;">كيا سيراتو · الإسكندرية</span></div>
+          </div>
+        </div>
+        <div class="review-card">
+          <div class="review-stars">★★★★☆</div>
+          <p class="review-text">«خدمة تغيير الزيت كانت سريعة ومحترفة. الفنيين شرحوا كل حاجة وما أخدوش فلوس زيادة.»</p>
+          <div class="review-author">
+            <div class="review-avatar">س</div>
+            <div><strong>سارة خالد</strong><br><span style="font-size:11px;color:#64748b;">هيونداي إلنترا · الجيزة</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================
+         BRANDS STRIP
+    ======================================================== -->
+    <section class="brands-section reveal-on-scroll">
+      <div class="container">
+        <h3 class="brands-title">نوفر قطع غيار لجميع الماركات</h3>
+        <div class="brands-scroll">
+          <div class="brands-track">
+            <span class="brand-chip">Toyota</span>
+            <span class="brand-chip">Hyundai</span>
+            <span class="brand-chip">Kia</span>
+            <span class="brand-chip">Nissan</span>
+            <span class="brand-chip">Suzuki</span>
+            <span class="brand-chip">Mitsubishi</span>
+            <span class="brand-chip">Honda</span>
+            <span class="brand-chip">Chevrolet</span>
+            <span class="brand-chip">Skoda</span>
+            <span class="brand-chip">Renault</span>
+            <span class="brand-chip">BMW</span>
+            <span class="brand-chip">Mercedes</span>
+            <span class="brand-chip">Peugeot</span>
+            <span class="brand-chip">Fiat</span>
+            <span class="brand-chip">Volkswagen</span>
+            <!-- duplicate for seamless loop -->
+            <span class="brand-chip">Toyota</span>
+            <span class="brand-chip">Hyundai</span>
+            <span class="brand-chip">Kia</span>
+            <span class="brand-chip">Nissan</span>
+            <span class="brand-chip">Suzuki</span>
+            <span class="brand-chip">Mitsubishi</span>
+            <span class="brand-chip">Honda</span>
+            <span class="brand-chip">Chevrolet</span>
+            <span class="brand-chip">Skoda</span>
+            <span class="brand-chip">Renault</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main><!-- /#home-page -->
+
+  <footer id="site-footer"></footer>
+
+  <!-- Three.js from CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/three@0.158.0/build/three.min.js"></script>
+  <!-- Supabase -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/hero.js"></script>
+  <script>
+  // Countdown timer for offers section
+  (function(){
+    var end = new Date();
+    end.setHours(23, 59, 59, 0);
+    function tick(){
+      var now = new Date();
+      var diff = Math.max(0, end - now);
+      var h = Math.floor(diff/3600000);
+      var m = Math.floor((diff%3600000)/60000);
+      var s = Math.floor((diff%60000)/1000);
+      var hEl = document.getElementById('cd-hours');
+      var mEl = document.getElementById('cd-mins');
+      var sEl = document.getElementById('cd-secs');
+      if(hEl) hEl.textContent = String(h).padStart(2,'0');
+      if(mEl) mEl.textContent = String(m).padStart(2,'0');
+      if(sEl) sEl.textContent = String(s).padStart(2,'0');
+    }
+    tick();
+    setInterval(tick, 1000);
+
+    // Scroll-reveal CSS class
+    document.addEventListener('DOMContentLoaded', function(){
+      var style = document.createElement('style');
+      style.textContent = '.revealed{opacity:1!important;transform:translateY(0)!important;transition:opacity 0.6s ease,transform 0.6s ease;}';
+      document.head.appendChild(style);
+    });
+  })();
+  </script>
+</body>
+</html>

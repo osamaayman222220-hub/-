@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>خدمات السيارات | CARAK – كارك</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="container section">
+    <div class="card" style="background:#0b172a;color:#fff;margin-bottom:28px;">
+      <h1 style="margin:0;">🔧 خدمات السيارات الاحترافية</h1>
+      <p style="color:#cbd5e1;margin:8px 0 0;">احجز صيانة سيارتك، تركيب قطع الغيار، تغيير الزيوت، أو الفحص الشامل أونلاين.</p>
+    </div>
+    <div id="services-page-grid" class="services-grid"></div>
+  </main>
+
+  <!-- Booking Modal -->
+  <div id="booking-modal" class="modal-backdrop">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;">
+        <h3 id="booking-modal-title" style="margin:0;">حجز خدمة</h3>
+        <button type="button" id="close-booking-modal" class="btn btn-outline btn-sm">✕</button>
+      </div>
+      <form id="booking-form" style="display:flex;flex-direction:column;gap:10px;">
+        <input type="text" id="bk-car" required class="form-control" placeholder="بيانات السيارة (الماركة / الموديل / السنة)">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <input type="date" id="bk-date" required class="form-control">
+          <input type="time" id="bk-time" required class="form-control" value="10:00">
+        </div>
+        <input type="text" id="bk-gov" required class="form-control" value="القاهرة" placeholder="المحافظة">
+        <input type="text" id="bk-address" required class="form-control" placeholder="العنوان أو الفرع المفضل">
+        <input type="tel" id="bk-phone" required class="form-control" placeholder="رقم الموبايل">
+        <textarea id="bk-notes" class="form-control" rows="2" placeholder="ملاحظات إضافية"></textarea>
+        <button type="submit" class="btn btn-primary">تأكيد الحجز</button>
+      </form>
+    </div>
+  </div>
+
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/services.js"></script>
+</body>
+</html>

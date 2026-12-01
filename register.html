@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إنشاء حساب | CARAK – كارك</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <header id="site-header"></header>
+
+  <main class="container" style="max-width:500px;margin:60px auto;">
+    <div class="card" style="padding:40px;">
+      <div style="text-align:center;margin-bottom:28px;">
+        <div style="font-size:40px;font-weight:900;color:#0b172a;">C<span style="color:#dc2626;">.</span></div>
+        <h1 style="margin:8px 0 4px;font-size:22px;">إنشاء حساب جديد</h1>
+        <p style="color:#64748b;font-size:13px;margin:0;">انضم لمنصة CARAK وتسوق بسهولة</p>
+      </div>
+
+      <div id="auth-error" class="alert alert-warn" style="display:none;"></div>
+
+      <form id="register-form" style="display:flex;flex-direction:column;gap:14px;">
+        <div>
+          <label style="font-size:13px;font-weight:600;color:#374151;margin-bottom:4px;display:block;">الاسم بالكامل *</label>
+          <input type="text" id="reg-name" required class="form-control" placeholder="محمد أحمد">
+        </div>
+        <div>
+          <label style="font-size:13px;font-weight:600;color:#374151;margin-bottom:4px;display:block;">رقم الموبايل *</label>
+          <input type="tel" id="reg-phone" required class="form-control" placeholder="01XXXXXXXXX" dir="ltr">
+        </div>
+        <div>
+          <label style="font-size:13px;font-weight:600;color:#374151;margin-bottom:4px;display:block;">البريد الإلكتروني *</label>
+          <input type="email" id="reg-email" required class="form-control" placeholder="example@email.com" dir="ltr">
+        </div>
+        <div>
+          <label style="font-size:13px;font-weight:600;color:#374151;margin-bottom:4px;display:block;">كلمة المرور * (6 أحرف على الأقل)</label>
+          <input type="password" id="reg-password" required minlength="6" class="form-control" placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn btn-primary" style="width:100%;font-size:16px;padding:14px;">إنشاء الحساب ✓</button>
+      </form>
+
+      <p style="text-align:center;font-size:13px;margin-top:16px;color:#64748b;">
+        لديك حساب بالفعل؟ <a href="login.html" style="color:#dc2626;font-weight:700;">تسجيل الدخول</a>
+      </p>
+      <p style="text-align:center;font-size:11px;color:#94a3b8;margin-top:8px;">
+        بالتسجيل أنت توافق على شروط الاستخدام وسياسة الخصوصية
+      </p>
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/supabase.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/auth.js"></script>
+</body>
+</html>
