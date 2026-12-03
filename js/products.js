@@ -3,6 +3,21 @@
 // ============================================================================
 
 (function () {
+  function categoryIcon(slug, name) {
+    const key = String(slug || "").toLowerCase();
+    const label = String(name || "").toLowerCase();
+    const icons = [
+      [/engine|محرك/, "⚙️"], [/brake|فرامل/, "🛑"], [/suspension|عفشة|تعليق/, "🔩"],
+      [/electrical|كهرب|بطار/, "🔋"], [/filter|فلاتر/, "🌀"], [/oil|fluid|زيوت|سوائل/, "🛢️"],
+      [/lighting|light|إضاءة|كشاف/, "💡"], [/tire|wheel|إطار|جنوط/, "🛞"],
+      [/body|هيكل|خارجي/, "🚘"], [/accessor|إكسسوار/, "🎁"], [/cool|ac|تبريد|تكييف/, "❄️"],
+      [/transmission|gearbox|فتيس|ناقل/, "⚙️"], [/belt|pump|سيور|طلمب/, "🔄"],
+      [/exhaust|شكمان|عادم/, "💨"], [/interior|صالون|داخلي/, "🪑"]
+    ];
+    const match = icons.find(([pattern]) => pattern.test(key) || pattern.test(label));
+    return match ? match[1] : "🧰";
+  }
+
   function renderProductCard(p, locale) {
     const tr = window.CARAK_I18N[locale];
     const name = locale === "ar" ? p.name_ar : p.name_en;
@@ -197,7 +212,7 @@
           .map(
             (c) => `
           <a href="products.html?category=${encodeURIComponent(c.slug)}" class="category-card">
-            <div class="category-icon">${c.image_url ? `<img src="${window.escHtml(c.image_url)}" style="width:100%;height:100%;object-fit:cover;">` : "⚙️"}</div>
+            <div class="category-icon">${c.image_url ? `<img src="${window.escHtml(c.image_url)}" style="width:100%;height:100%;object-fit:cover;">` : categoryIcon(c.slug, c.name_ar)}</div>
             <strong>${window.escHtml(locale === "ar" ? c.name_ar : c.name_en)}</strong>
           </a>`
           )
