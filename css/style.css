@@ -1224,3 +1224,22 @@ td { padding: 12px; border-top: 1px solid var(--gray-100); }
   .carak-contact-toggle { min-height: 48px; padding: 0 15px; font-size: 13px; }
   .carak-social-link { width: 44px; height: 44px; }
 }
+
+
+/* Simple, collapsible parts categories */
+.category-page-heading{margin-bottom:18px}
+.category-page-heading p{margin:4px 0;color:var(--gray-500);font-size:14px}
+.category-accordion{border:1px solid var(--gray-200);border-radius:18px;background:#fff;box-shadow:var(--shadow-sm);overflow:hidden}
+.category-accordion-trigger{display:flex;align-items:center;gap:14px;list-style:none;cursor:pointer;padding:16px 18px;min-height:86px}
+.category-accordion-trigger::-webkit-details-marker{display:none}
+.category-main-icon{width:54px;height:54px;flex:0 0 54px;border-radius:15px;background:var(--navy-900);display:grid;place-items:center;font-size:27px;color:#fff}
+.category-trigger-copy{display:flex;flex-direction:column;gap:3px;flex:1}
+.category-trigger-copy strong{font-size:16px;color:var(--navy-900)}
+.category-trigger-copy small{font-size:12px;color:var(--gray-500)}
+.category-trigger-action{display:inline-flex;align-items:center;gap:10px;color:var(--crimson-600);font-size:13px;font-weight:800}
+.category-trigger-action b{font-size:20px;transition:transform .2s}
+.category-accordion[open] .category-trigger-action b{transform:rotate(180deg)}
+.category-accordion-content{padding:0 16px 18px;border-top:1px solid var(--gray-100)}
+.category-accordion-content .categories-grid{padding-top:16px}
+.category-accordion-content .category-card{min-height:112px}
+@media(max-width:600px){.category-accordion-trigger{padding:12px;gap:10px}.category-main-icon{width:46px;height:46px;flex-basis:46px}.category-trigger-copy strong{font-size:14px}.category-trigger-action{font-size:11px}.category-accordion-content{padding:0 10px 12px}}
