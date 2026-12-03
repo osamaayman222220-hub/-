@@ -17,7 +17,11 @@
          HERO 3D SECTION
     ======================================================== -->
     <section class="hero3d-section" id="hero3d">
-      <!-- Three.js Canvas -->
+      <!-- Hero background video -->
+      <video class="hero3d-video" autoplay muted loop playsinline preload="metadata" aria-label="فيديو خلفية لقطع غيار السيارات">
+        <source src="assets/carak-hero.mp4" type="video/mp4">
+      </video>
+      <!-- Keep canvas available for graceful compatibility with the existing hero script -->
       <canvas id="hero-canvas" class="hero3d-canvas" aria-hidden="true"></canvas>
 
       <!-- Static fallback (shown if WebGL unavailable) -->
