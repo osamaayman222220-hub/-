@@ -1165,3 +1165,62 @@ td { padding: 12px; border-top: 1px solid var(--gray-100); }
       rgba(6,13,26,.78) 100%);
   }
 }
+
+
+/* Floating contact button and social shortcuts */
+.carak-contact-widget {
+  position: fixed;
+  right: 22px;
+  bottom: 24px;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 12px;
+  direction: rtl;
+}
+.carak-contact-toggle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 52px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: #e11d2e;
+  color: #fff;
+  font: inherit;
+  font-weight: 800;
+  box-shadow: 0 8px 24px rgba(0,0,0,.28);
+  cursor: pointer;
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.carak-contact-toggle:hover { transform: translateY(-2px); box-shadow: 0 12px 28px rgba(0,0,0,.32); }
+.carak-contact-toggle svg { width: 21px; height: 21px; fill: currentColor; }
+.carak-contact-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.carak-contact-links[hidden] { display: none !important; }
+.carak-social-link {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  color: #fff;
+  box-shadow: 0 5px 18px rgba(0,0,0,.25);
+  transition: transform .2s ease;
+}
+.carak-social-link:hover { transform: scale(1.08); }
+.carak-social-link svg { width: 25px; height: 25px; fill: currentColor; }
+.carak-whatsapp { background: #20b85a; }
+.carak-facebook { background: #1877f2; }
+.carak-instagram { background: linear-gradient(135deg,#833ab4,#fd1d1d,#fcb045); }
+@media (max-width: 600px) {
+  .carak-contact-widget { right: 14px; bottom: 16px; gap: 9px; }
+  .carak-contact-toggle { min-height: 48px; padding: 0 15px; font-size: 13px; }
+  .carak-social-link { width: 44px; height: 44px; }
+}
