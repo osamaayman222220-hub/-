@@ -13,6 +13,123 @@
     document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
   }
 
+
+  const CARAK_TRANSLATIONS = {
+  "أقسام قطع الغيار": "Spare parts categories",
+  "اختر القسم المناسب لسيارتك": "Choose the right category for your car",
+  "قطع الغيار": "Spare Parts",
+  "كل الأقسام في مكان واحد، افتح القائمة واختر ما تحتاجه.": "All categories in one place. Open the list and choose what you need.",
+  "اضغط هنا لعرض الأقسام الـ15": "Tap to view all 15 categories",
+  "عرض الأقسام": "View categories",
+  "كل الأقسام": "All Categories",
+  "اضغط لعرض الأقسام أو إخفائها": "Tap to show or hide categories",
+  "الأقسام": "Categories",
+  "عرض الكل": "View all",
+  "الرئيسية": "Home",
+  "المتجر": "Shop",
+  "العروض": "Offers",
+  "خدمات السيارات": "Car Services",
+  "طلباتي": "My Orders",
+  "اتصل بنا": "Contact Us",
+  "لوحة الإدارة": "Admin Panel",
+  "اختر سيارتك": "Choose your car",
+  "سيارتي": "My Car",
+  "تسجيل الدخول": "Sign in",
+  "إنشاء حساب": "Create account",
+  "حسابي": "My Account",
+  "المفضلة": "Favorites",
+  "السلة": "Cart",
+  "بحث": "Search",
+  "ابحث باسم القطعة، رقم القطعة (Part Number)، ماركة السيارة أو الموديل...": "Search by part name, part number, car make or model...",
+  "اسم قطعة الغيار (مثال: تيل فرامل)": "Part name (e.g. brake pads)",
+  "رقم القطعة (Part Number)": "Part number",
+  "ماركة السيارة": "Car make",
+  "موديل السيارة": "Car model",
+  "الشركة المصنعة": "Manufacturer",
+  "ابحث بالسيارة، رقم القطعة، أو الشركة المصنعة لعرض القطع المتوافقة": "Search by car, part number or manufacturer to find compatible parts",
+  "البحث الذكي عن قطع الغيار": "Smart spare parts search",
+  "حفظ سيارتي": "Save my car",
+  "ابحث عن القطع المتوافقة": "Find compatible parts",
+  "قطع غيار موثوقة، وخدمات صيانة وتركيب باحترافية": "Reliable spare parts, maintenance and professional installation",
+  "في جميع أنحاء مصر مع ضمان حقيقي": "Across Egypt with a clear warranty",
+  "تصفح قطع الغيار": "Browse spare parts",
+  "اكتشف خدماتنا": "Explore services",
+  "الأول في مصر لقطع الغيار": "Your destination for spare parts",
+  "قطعة غيار": "Spare parts",
+  "ماركة سيارة": "Car makes",
+  "عميل راضٍ": "Satisfied customers",
+  "محافظة شحن": "Delivery governorates",
+  "قطع غيار أصلية 100%": "Genuine spare parts",
+  "ضمان حقيقي واستبدال": "Warranty and replacement",
+  "شحن سريع لكل مصر": "Fast delivery across Egypt",
+  "تركيب احترافي": "Professional installation",
+  "دفع مرن": "Flexible payment",
+  "عند الاستلام": "Cash on delivery",
+  "🔥 العروض والخصومات": "🔥 Offers and discounts",
+  "عروض محدودة المدة على أفضل قطع الغيار": "Limited-time offers on selected parts",
+  "تنتهي العروض خلال:": "Offers end in:",
+  "ساعة": "Hours",
+  "دقيقة": "Minutes",
+  "ثانية": "Seconds",
+  "⭐ الأكثر مبيعاً": "⭐ Best sellers",
+  "القطع التي يثق بها آلاف العملاء": "Parts trusted by our customers",
+  "✨ أحدث قطع الغيار": "✨ New arrivals",
+  "وصل حديثاً إلى مستودعاتنا": "Recently added",
+  "🏆 القطع المميزة": "🏆 Featured parts",
+  "اختيار خبرائنا لأفضل القطع جودةً وسعراً": "Selected for quality and value",
+  "🚗 اختر سيارتك وشوف القطع المتوافقة": "🚗 Choose your car to find matching parts",
+  "حدد ماركة وموديل وسنة سيارتك وسنعرض لك القطع التي تناسبها فقط – بدون بحث مضيّع للوقت.": "Choose your car make, model and year to see matching parts.",
+  "تحديد سيارتي الآن": "Set my car now",
+  "🔧 خدمات السيارات الاحترافية": "🔧 Professional car services",
+  "فنيون معتمدون · مواعيد مرنة · أسعار شفافة": "Qualified technicians · Flexible times · Clear prices",
+  "عرض كل الخدمات ←": "View all services ←",
+  "الصيانة الدورية": "Regular maintenance",
+  "فحص شامل + تغيير الزيت + الفلاتر": "Full check + oil and filter change",
+  "تغيير زيت المحرك": "Engine oil change",
+  "تغيير الزيت مع فلتر الزيت والفحص": "Oil and filter change with inspection",
+  "فحص كمبيوتر السيارة": "Computer diagnostics",
+  "تشخيص الأعطال الكهربائية والإلكترونية": "Electrical and electronic fault diagnosis",
+  "صيانة الفرامل": "Brake service",
+  "فحص وتبديل تيالي وأقراص الفرامل": "Brake pad and disc inspection and replacement",
+  "صيانة التكييف": "Air conditioning service",
+  "شحن فريون + فحص الكمبروسر والمكثف": "AC gas refill + compressor and condenser check",
+  "تركيب قطع الغيار": "Spare parts installation",
+  "احجز الآن": "Book now",
+  "لماذا CARAK – كارك؟": "Why CARAK?",
+  "أسعار تنافسية": "Competitive prices",
+  "قطع غيار مضمونة": "Guaranteed spare parts",
+  "بحث ذكي بالسيارة": "Smart car-based search",
+  "كل ما تحتاجه": "Everything you need",
+  "لسيارتك": "For your car",
+  "في مكان واحد": "in one place",
+  "تنبيه الإعداد:": "Setup notice:",
+  "قاعدة البيانات Supabase غير مربوطة بعد. أضف بيانات المشروع في": "Supabase is not connected yet. Add project settings in",
+  "عرض الكل ←": "View all ←"
+};
+  function translateSubtree(root = document.body) {
+    if (getLocale() !== "en" || !root) return;
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(node => {
+      const raw = node.nodeValue;
+      const key = raw.trim();
+      if (CARAK_TRANSLATIONS[key]) node.nodeValue = raw.replace(key, CARAK_TRANSLATIONS[key]);
+    });
+    if (root.querySelectorAll) {
+      root.querySelectorAll("[placeholder]").forEach(el => {
+        const value = el.getAttribute("placeholder");
+        if (CARAK_TRANSLATIONS[value]) el.setAttribute("placeholder", CARAK_TRANSLATIONS[value]);
+      });
+      root.querySelectorAll("[aria-label], [title]").forEach(el => {
+        ["aria-label","title"].forEach(attr => {
+          const value = el.getAttribute(attr);
+          if (CARAK_TRANSLATIONS[value]) el.setAttribute(attr, CARAK_TRANSLATIONS[value]);
+        });
+      });
+    }
+  }
+
   function getLocalCart() {
     try {
       return JSON.parse(localStorage.getItem("carak_cart") || "[]");
@@ -24,6 +141,16 @@
   function setLocalCart(items) {
     localStorage.setItem("carak_cart", JSON.stringify(items));
     updateHeaderBadges();
+    translateSubtree(document.body);
+    if (!window.__carakTranslationObserver) {
+      window.__carakTranslationObserver = new MutationObserver(records => {
+        if (getLocale() !== "en") return;
+        records.forEach(record => record.addedNodes.forEach(node => {
+          if (node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.TEXT_NODE) translateSubtree(node);
+        }));
+      });
+      window.__carakTranslationObserver.observe(document.body, { childList: true, subtree: true });
+    }
   }
 
   function getActiveCar() {
