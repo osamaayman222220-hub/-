@@ -30,6 +30,12 @@
           <input type="tel" id="reg-phone" required class="form-control" placeholder="01XXXXXXXXX" dir="ltr">
         </div>
         <div>
+          <label for="reg-photo" style="font-size:13px;font-weight:600;color:#374151;margin-bottom:4px;display:block;">الصورة الشخصية *</label>
+          <input type="file" id="reg-photo" required accept="image/jpeg,image/png,image/webp" class="form-control" style="padding:10px;">
+          <small style="display:block;color:#64748b;margin-top:5px;font-size:11px;">صورة واضحة لك — JPG أو PNG أو WEBP، بحد أقصى 2 ميجابايت.</small>
+          <img id="reg-photo-preview" alt="معاينة الصورة الشخصية" style="display:none;width:88px;height:88px;object-fit:cover;border-radius:50%;margin-top:10px;border:2px solid #e5e7eb;">
+        </div>
+        <div>
           <label style="font-size:13px;font-weight:600;color:#374151;margin-bottom:4px;display:block;">البريد الإلكتروني *</label>
           <input type="email" id="reg-email" required class="form-control" placeholder="example@email.com" dir="ltr">
         </div>
@@ -55,6 +61,21 @@
   <script src="js/config.js"></script>
   <script src="js/supabase.js"></script>
   <script src="js/layout.js"></script>
+  <script>
+    document.getElementById("reg-photo")?.addEventListener("change", function () {
+      const preview = document.getElementById("reg-photo-preview");
+      const file = this.files && this.files[0];
+      if (!file) { preview.style.display = "none"; preview.removeAttribute("src"); return; }
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 2 * 1024 * 1024) {
+        this.value = "";
+        preview.style.display = "none";
+        alert("اختر صورة JPG أو PNG أو WEBP بحجم لا يتجاوز 2 ميجابايت.");
+        return;
+      }
+      preview.src = URL.createObjectURL(file);
+      preview.style.display = "block";
+    });
+  </script>
   <script src="js/auth.js"></script>
 </body>
 </html>
