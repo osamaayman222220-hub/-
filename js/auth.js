@@ -73,9 +73,18 @@
           errBox.style.display = "block";
           return;
         }
-        if (data.user) {
-          await db.from("profiles").update({ full_name: fullName, phone }).eq("id", data.user.id);
+
+        // A session is returned immediately only when Supabase email confirmation is disabled.
+        // Never redirect an unconfirmed user to the protected account page.
+        if (!data.session || !data.user) {
+          errBox.textContent = locale === "ar"
+            ? "تأكيد البريد الإلكتروني ما زال مفعّلًا في إعدادات Supabase. عطّل خيار تأكيد البريد حتى يتم إنشاء الحساب والدخول مباشرةً دون رسالة تأكيد."
+            : "Email confirmation is still enabled in Supabase. Disable email confirmation to allow direct signup without a confirmation email.";
+          errBox.style.display = "block";
+          return;
         }
+
+        await db.from("profiles").update({ full_name: fullName, phone }).eq("id", data.user.id);
         window.location.href = "account.html";
       });
     }
