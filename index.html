@@ -326,78 +326,90 @@
     </section>
 
     <!-- ========================================================
-         CAR SERVICES  (16 services)
+         CAR SERVICES – COLLAPSIBLE GROUP
     ======================================================== -->
     <section class="services-banner-section">
       <div class="container">
-        <div class="section-head" style="margin-bottom:32px;">
-          <div>
-            <h2 class="section-title" style="color:#fff;">🔧 خدمات السيارات الاحترافية</h2>
-            <p style="margin:4px 0 0;font-size:13px;color:#94a3b8;">فنيون معتمدون · مواعيد مرنة · أسعار شفافة</p>
-          </div>
-          <a href="services.html" class="section-link" style="color:#ef4444;">عرض كل الخدمات ←</a>
-        </div>
+        <details class="category-accordion service-accordion">
+          <summary class="category-accordion-trigger">
+            <span class="category-main-icon">🔧</span>
+            <span class="category-trigger-copy">
+              <strong>خدمات السيارات</strong>
+              <small>الصيانة والفحص والتركيب في مكان واحد</small>
+            </span>
+            <span class="category-trigger-action">عرض الخدمات <b>⌄</b></span>
+          </summary>
+          <div class="category-accordion-content">
+            <div class="section-head" style="margin:16px 0 20px;">
+              <div>
+                <h2 class="section-title" style="color:#fff;">خدمات السيارات</h2>
+                <p style="margin:4px 0 0;font-size:13px;color:#94a3b8;">اختر الخدمة المناسبة لسيارتك</p>
+              </div>
+              <a href="services.html" class="section-link" style="color:#ef4444;">كل الخدمات ←</a>
+            </div>
 
-        <!-- Dynamic services grid (from DB) -->
-        <div id="home-services" class="services-grid reveal-on-scroll"></div>
+            <!-- Dynamic services from database -->
+            <div id="home-services" class="services-grid reveal-on-scroll"></div>
 
-        <!-- Static fallback services -->
-        <div id="static-services" class="services-grid-full" style="display:none;">
-          <div class="service-card-dark">
-            <div class="service-icon-wrap">🔄</div>
-            <h3>الصيانة الدورية</h3>
-            <p>فحص شامل + تغيير الزيت + الفلاتر</p>
-            <div class="service-footer">
-              <span class="service-price">من 350 ج.م</span>
-              <a href="services.html" class="btn btn-sm" style="background:#fff;color:#0b172a;">احجز الآن</a>
+            <!-- Static fallback services -->
+            <div id="static-services" class="services-grid-full" style="display:none;">
+              <div class="service-card-dark">
+                <div class="service-icon-wrap">🔄</div>
+                <h3>الصيانة الدورية</h3>
+                <p>فحص شامل وتغيير الزيت والفلاتر</p>
+                <div class="service-footer">
+                  <span class="service-price">من 350 ج.م</span>
+                  <a href="services.html" class="btn btn-sm" style="background:#fff;color:#0b172a;">احجز الآن</a>
+                </div>
+              </div>
+              <div class="service-card-dark">
+                <div class="service-icon-wrap">🛢️</div>
+                <h3>تغيير زيت المحرك</h3>
+                <p>تغيير الزيت مع الفلتر وفحص المحرك</p>
+                <div class="service-footer">
+                  <span class="service-price">من 180 ج.م</span>
+                  <a href="services.html" class="btn btn-sm" style="background:#fff;color:#0b172a;">احجز الآن</a>
+                </div>
+              </div>
+              <div class="service-card-dark">
+                <div class="service-icon-wrap">💻</div>
+                <h3>فحص كمبيوتر السيارة</h3>
+                <p>تشخيص الأعطال الكهربائية والإلكترونية</p>
+                <div class="service-footer">
+                  <span class="service-price">من 150 ج.م</span>
+                  <a href="services.html" class="btn btn-sm" style="background:#fff;color:#0b172a;">احجز الآن</a>
+                </div>
+              </div>
+              <div class="service-card-dark">
+                <div class="service-icon-wrap">🛑</div>
+                <h3>صيانة الفرامل</h3>
+                <p>فحص الفرامل وتغيير التيل عند الحاجة</p>
+                <div class="service-footer">
+                  <span class="service-price">حسب الحالة</span>
+                  <a href="services.html" class="btn btn-sm" style="background:#fff;color:#0b172a;">احجز الآن</a>
+                </div>
+              </div>
+              <div class="service-card-dark">
+                <div class="service-icon-wrap">❄️</div>
+                <h3>صيانة التكييف</h3>
+                <p>فحص التكييف وشحن الفريون عند الحاجة</p>
+                <div class="service-footer">
+                  <span class="service-price">من 250 ج.م</span>
+                  <a href="services.html" class="btn btn-sm" style="background:#fff;color:#0b172a;">احجز الآن</a>
+                </div>
+              </div>
+              <div class="service-card-dark">
+                <div class="service-icon-wrap">⚙️</div>
+                <h3>تركيب قطع الغيار</h3>
+                <p>تركيب القطع المناسبة لسيارتك</p>
+                <div class="service-footer">
+                  <span class="service-price">حسب القطعة</span>
+                  <a href="services.html" class="btn btn-sm" style="background:#fff;color:#0b172a;">احجز الآن</a>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="service-card-dark">
-            <div class="service-icon-wrap">🛢️</div>
-            <h3>تغيير زيت المحرك</h3>
-            <p>تغيير الزيت مع فلتر الزيت والفحص</p>
-            <div class="service-footer">
-              <span class="service-price">من 180 ج.م</span>
-              <a href="services.html" class="btn btn-sm" style="background:#fff;color:#0b172a;">احجز الآن</a>
-            </div>
-          </div>
-          <div class="service-card-dark">
-            <div class="service-icon-wrap">💻</div>
-            <h3>فحص كمبيوتر السيارة</h3>
-            <p>تشخيص الأعطال الكهربائية والإلكترونية</p>
-            <div class="service-footer">
-              <span class="service-price">من 150 ج.م</span>
-              <a href="services.html" class="btn btn-sm" style="background:#fff;color:#0b172a;">احجز الآن</a>
-            </div>
-          </div>
-          <div class="service-card-dark">
-            <div class="service-icon-wrap">🔴</div>
-            <h3>صيانة الفرامل</h3>
-            <p>فحص وتبديل تيالي وأقراص الفرامل</p>
-            <div class="service-footer">
-              <span class="service-price">حسب الحالة</span>
-              <a href="services.html" class="btn btn-sm" style="background:#fff;color:#0b172a;">احجز الآن</a>
-            </div>
-          </div>
-          <div class="service-card-dark">
-            <div class="service-icon-wrap">❄️</div>
-            <h3>صيانة التكييف</h3>
-            <p>شحن فريون + فحص الكمبروسر والمكثف</p>
-            <div class="service-footer">
-              <span class="service-price">من 250 ج.م</span>
-              <a href="services.html" class="btn btn-sm" style="background:#fff;color:#0b172a;">احجز الآن</a>
-            </div>
-          </div>
-          <div class="service-card-dark">
-            <div class="service-icon-wrap">⚙️</div>
-            <h3>تركيب قطع الغيار</h3>
-            <p>تركيب احترافي لأي قطعة اشتريتها</p>
-            <div class="service-footer">
-              <span class="service-price">حسب القطعة</span>
-              <a href="services.html" class="btn btn-sm" style="background:#fff;color:#0b172a;">احجز الآن</a>
-            </div>
-          </div>
-        </div>
+        </details>
       </div>
     </section>
 
