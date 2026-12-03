@@ -62,6 +62,19 @@
         const phone    = document.getElementById("reg-phone").value.trim();
         const email    = document.getElementById("reg-email").value.trim();
         const password = document.getElementById("reg-password").value;
+        const photoInput = document.getElementById("reg-photo");
+        const photoFile = photoInput?.files?.[0] || null;
+
+        if (!photoFile) {
+          errBox.textContent = locale === "ar" ? "من فضلك اختر صورتك الشخصية." : "Please choose a profile photo.";
+          errBox.style.display = "block";
+          return;
+        }
+        if (!["image/jpeg", "image/png", "image/webp"].includes(photoFile.type) || photoFile.size > 2 * 1024 * 1024) {
+          errBox.textContent = locale === "ar" ? "الصورة يجب أن تكون JPG أو PNG أو WEBP وبحجم أقصى 2 ميجابايت." : "Photo must be JPG, PNG or WEBP and no larger than 2 MB.";
+          errBox.style.display = "block";
+          return;
+        }
 
         const { data, error } = await db.auth.signUp({
           email,
@@ -84,7 +97,31 @@
           return;
         }
 
-        await db.from("profiles").update({ full_name: fullName, phone }).eq("id", data.user.id);
+        const extension = photoFile.type === "image/png" ? "png" : photoFile.type === "image/webp" ? "webp" : "jpg";
+        const photoPath = `${data.user.id}/profile.${extension}`;
+        const { error: photoError } = await db.storage.from("profile-photos").upload(photoPath, photoFile, {
+          upsert: true,
+          contentType: photoFile.type,
+          cacheControl: "3600"
+        });
+        if (photoError) {
+          errBox.textContent = locale === "ar"
+            ? "تم إنشاء الحساب، لكن تعذر رفع الصورة. سجّل الدخول وحاول رفعها مرة أخرى من حسابك. " + photoError.message
+            : "Account created, but photo upload failed. Sign in and try again. " + photoError.message;
+          errBox.style.display = "block";
+          return;
+        }
+        const { data: photoData } = db.storage.from("profile-photos").getPublicUrl(photoPath);
+        const { error: profileError } = await db.from("profiles").update({
+          full_name: fullName,
+          phone,
+          avatar_url: photoData.publicUrl
+        }).eq("id", data.user.id);
+        if (profileError) {
+          errBox.textContent = locale === "ar" ? "تم رفع الصورة لكن تعذر حفظ بيانات الملف الشخصي: " + profileError.message : "Photo uploaded but profile could not be saved: " + profileError.message;
+          errBox.style.display = "block";
+          return;
+        }
         window.location.href = "account.html";
       });
     }
