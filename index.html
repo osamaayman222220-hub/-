@@ -175,18 +175,24 @@
     <!-- ========================================================
          CATEGORIES (15 sections)
     ======================================================== -->
-    <section class="section container">
+    <section class="section container home-category-section">
       <div class="section-head">
         <div>
-          <h2 class="section-title">أقسام قطع الغيار</h2>
-          <p style="margin:4px 0 0;font-size:13px;color:#64748b;">اختر القسم المناسب لسيارتك</p>
+          <h2 class="section-title">قطع الغيار</h2>
+          <p style="margin:4px 0 0;font-size:13px;color:#64748b;">كل الأقسام في مكان واحد، افتح القائمة واختر ما تحتاجه.</p>
         </div>
-        <a href="categories.html" class="section-link">عرض الكل ←</a>
       </div>
-      <!-- Dynamic categories from DB -->
-      <div id="home-categories" class="categories-grid reveal-on-scroll"></div>
-      <!-- Static fallback when DB not connected -->
-      <div id="static-categories" class="categories-grid" style="display:none;">
+      <details class="category-accordion">
+        <summary class="category-accordion-trigger">
+          <span class="category-main-icon">🧰</span>
+          <span class="category-trigger-copy"><strong>أقسام قطع الغيار</strong><small>اضغط هنا لعرض الأقسام الـ15</small></span>
+          <span class="category-trigger-action">عرض الأقسام <b>⌄</b></span>
+        </summary>
+        <div class="category-accordion-content">
+          <!-- Dynamic categories from DB -->
+          <div id="home-categories" class="categories-grid reveal-on-scroll"></div>
+          <!-- Static fallback when DB not connected -->
+          <div id="static-categories" class="categories-grid" style="display:none;">
         <a href="products.html?category=engine-parts" class="category-card">
           <div class="category-icon">⚙️</div><strong>قطع المحرك</strong>
         </a>
@@ -232,7 +238,9 @@
         <a href="products.html?category=interior" class="category-card">
           <div class="category-icon">🪑</div><strong>الصالون الداخلي</strong>
         </a>
-      </div>
+          </div>
+        </div>
+      </details>
     </section>
 
     <!-- ========================================================
