@@ -8,6 +8,7 @@
     { mod: "products", href: "products.html", label: "📦 إدارة المنتجات" },
     { mod: "categories", href: "categories.html", label: "🗂️ إدارة الأقسام" },
     { mod: "services", href: "services.html", label: "🔧 الخدمات والحجوزات" },
+    { mod: "services", href: "../emergency.html", label: "🚨 طلبات طوارئ الطريق" },
     { mod: "orders", href: "orders.html", label: "🛍️ إدارة الطلبات" },
     { mod: "inventory", href: "inventory.html", label: "📉 إدارة المخزون" },
     { mod: "customers", href: "customers.html", label: "👥 إدارة العملاء" },
