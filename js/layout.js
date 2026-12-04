@@ -150,7 +150,6 @@
       emergency.innerHTML = '<span aria-hidden="true">🚨</span><span>' + (locale === "ar" ? "طوارئ الطريق" : "Roadside Help") + '</span>';
       document.body.appendChild(emergency);
     }
-
     updateHeaderBadges();
     translateSubtree(document.body);
     if (!window.__carakTranslationObserver) {
