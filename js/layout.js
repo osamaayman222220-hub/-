@@ -13,123 +13,6 @@
     document.documentElement.dir = locale === "ar" ? "rtl" : "ltr";
   }
 
-
-  const CARAK_TRANSLATIONS = {
-  "أقسام قطع الغيار": "Spare parts categories",
-  "اختر القسم المناسب لسيارتك": "Choose the right category for your car",
-  "قطع الغيار": "Spare Parts",
-  "كل الأقسام في مكان واحد، افتح القائمة واختر ما تحتاجه.": "All categories in one place. Open the list and choose what you need.",
-  "اضغط هنا لعرض الأقسام الـ15": "Tap to view all 15 categories",
-  "عرض الأقسام": "View categories",
-  "كل الأقسام": "All Categories",
-  "اضغط لعرض الأقسام أو إخفائها": "Tap to show or hide categories",
-  "الأقسام": "Categories",
-  "عرض الكل": "View all",
-  "الرئيسية": "Home",
-  "المتجر": "Shop",
-  "العروض": "Offers",
-  "خدمات السيارات": "Car Services",
-  "طلباتي": "My Orders",
-  "اتصل بنا": "Contact Us",
-  "لوحة الإدارة": "Admin Panel",
-  "اختر سيارتك": "Choose your car",
-  "سيارتي": "My Car",
-  "تسجيل الدخول": "Sign in",
-  "إنشاء حساب": "Create account",
-  "حسابي": "My Account",
-  "المفضلة": "Favorites",
-  "السلة": "Cart",
-  "بحث": "Search",
-  "ابحث باسم القطعة، رقم القطعة (Part Number)، ماركة السيارة أو الموديل...": "Search by part name, part number, car make or model...",
-  "اسم قطعة الغيار (مثال: تيل فرامل)": "Part name (e.g. brake pads)",
-  "رقم القطعة (Part Number)": "Part number",
-  "ماركة السيارة": "Car make",
-  "موديل السيارة": "Car model",
-  "الشركة المصنعة": "Manufacturer",
-  "ابحث بالسيارة، رقم القطعة، أو الشركة المصنعة لعرض القطع المتوافقة": "Search by car, part number or manufacturer to find compatible parts",
-  "البحث الذكي عن قطع الغيار": "Smart spare parts search",
-  "حفظ سيارتي": "Save my car",
-  "ابحث عن القطع المتوافقة": "Find compatible parts",
-  "قطع غيار موثوقة، وخدمات صيانة وتركيب باحترافية": "Reliable spare parts, maintenance and professional installation",
-  "في جميع أنحاء مصر مع ضمان حقيقي": "Across Egypt with a clear warranty",
-  "تصفح قطع الغيار": "Browse spare parts",
-  "اكتشف خدماتنا": "Explore services",
-  "الأول في مصر لقطع الغيار": "Your destination for spare parts",
-  "قطعة غيار": "Spare parts",
-  "ماركة سيارة": "Car makes",
-  "عميل راضٍ": "Satisfied customers",
-  "محافظة شحن": "Delivery governorates",
-  "قطع غيار أصلية 100%": "Genuine spare parts",
-  "ضمان حقيقي واستبدال": "Warranty and replacement",
-  "شحن سريع لكل مصر": "Fast delivery across Egypt",
-  "تركيب احترافي": "Professional installation",
-  "دفع مرن": "Flexible payment",
-  "عند الاستلام": "Cash on delivery",
-  "🔥 العروض والخصومات": "🔥 Offers and discounts",
-  "عروض محدودة المدة على أفضل قطع الغيار": "Limited-time offers on selected parts",
-  "تنتهي العروض خلال:": "Offers end in:",
-  "ساعة": "Hours",
-  "دقيقة": "Minutes",
-  "ثانية": "Seconds",
-  "⭐ الأكثر مبيعاً": "⭐ Best sellers",
-  "القطع التي يثق بها آلاف العملاء": "Parts trusted by our customers",
-  "✨ أحدث قطع الغيار": "✨ New arrivals",
-  "وصل حديثاً إلى مستودعاتنا": "Recently added",
-  "🏆 القطع المميزة": "🏆 Featured parts",
-  "اختيار خبرائنا لأفضل القطع جودةً وسعراً": "Selected for quality and value",
-  "🚗 اختر سيارتك وشوف القطع المتوافقة": "🚗 Choose your car to find matching parts",
-  "حدد ماركة وموديل وسنة سيارتك وسنعرض لك القطع التي تناسبها فقط – بدون بحث مضيّع للوقت.": "Choose your car make, model and year to see matching parts.",
-  "تحديد سيارتي الآن": "Set my car now",
-  "🔧 خدمات السيارات الاحترافية": "🔧 Professional car services",
-  "فنيون معتمدون · مواعيد مرنة · أسعار شفافة": "Qualified technicians · Flexible times · Clear prices",
-  "عرض كل الخدمات ←": "View all services ←",
-  "الصيانة الدورية": "Regular maintenance",
-  "فحص شامل + تغيير الزيت + الفلاتر": "Full check + oil and filter change",
-  "تغيير زيت المحرك": "Engine oil change",
-  "تغيير الزيت مع فلتر الزيت والفحص": "Oil and filter change with inspection",
-  "فحص كمبيوتر السيارة": "Computer diagnostics",
-  "تشخيص الأعطال الكهربائية والإلكترونية": "Electrical and electronic fault diagnosis",
-  "صيانة الفرامل": "Brake service",
-  "فحص وتبديل تيالي وأقراص الفرامل": "Brake pad and disc inspection and replacement",
-  "صيانة التكييف": "Air conditioning service",
-  "شحن فريون + فحص الكمبروسر والمكثف": "AC gas refill + compressor and condenser check",
-  "تركيب قطع الغيار": "Spare parts installation",
-  "احجز الآن": "Book now",
-  "لماذا CARAK – كارك؟": "Why CARAK?",
-  "أسعار تنافسية": "Competitive prices",
-  "قطع غيار مضمونة": "Guaranteed spare parts",
-  "بحث ذكي بالسيارة": "Smart car-based search",
-  "كل ما تحتاجه": "Everything you need",
-  "لسيارتك": "For your car",
-  "في مكان واحد": "in one place",
-  "تنبيه الإعداد:": "Setup notice:",
-  "قاعدة البيانات Supabase غير مربوطة بعد. أضف بيانات المشروع في": "Supabase is not connected yet. Add project settings in",
-  "عرض الكل ←": "View all ←"
-};
-  function translateSubtree(root = document.body) {
-    if (getLocale() !== "en" || !root) return;
-    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
-    const nodes = [];
-    while (walker.nextNode()) nodes.push(walker.currentNode);
-    nodes.forEach(node => {
-      const raw = node.nodeValue;
-      const key = raw.trim();
-      if (CARAK_TRANSLATIONS[key]) node.nodeValue = raw.replace(key, CARAK_TRANSLATIONS[key]);
-    });
-    if (root.querySelectorAll) {
-      root.querySelectorAll("[placeholder]").forEach(el => {
-        const value = el.getAttribute("placeholder");
-        if (CARAK_TRANSLATIONS[value]) el.setAttribute("placeholder", CARAK_TRANSLATIONS[value]);
-      });
-      root.querySelectorAll("[aria-label], [title]").forEach(el => {
-        ["aria-label","title"].forEach(attr => {
-          const value = el.getAttribute(attr);
-          if (CARAK_TRANSLATIONS[value]) el.setAttribute(attr, CARAK_TRANSLATIONS[value]);
-        });
-      });
-    }
-  }
-
   function getLocalCart() {
     try {
       return JSON.parse(localStorage.getItem("carak_cart") || "[]");
@@ -141,16 +24,6 @@
   function setLocalCart(items) {
     localStorage.setItem("carak_cart", JSON.stringify(items));
     updateHeaderBadges();
-    translateSubtree(document.body);
-    if (!window.__carakTranslationObserver) {
-      window.__carakTranslationObserver = new MutationObserver(records => {
-        if (getLocale() !== "en") return;
-        records.forEach(record => record.addedNodes.forEach(node => {
-          if (node.nodeType === Node.ELEMENT_NODE || node.nodeType === Node.TEXT_NODE) translateSubtree(node);
-        }));
-      });
-      window.__carakTranslationObserver.observe(document.body, { childList: true, subtree: true });
-    }
   }
 
   function getActiveCar() {
@@ -184,9 +57,9 @@
 
     const user = await window.getCurrentUser();
     const settings = await window.getSiteSettings();
-    const phone = settings?.phone || "+20 100 000 0000";
-    const email = settings?.email || "support@carak.eg";
-    const address = locale === "ar" ? (settings?.address_ar || "القاهرة، مصر") : (settings?.address_en || "Cairo, Egypt");
+    const phone = settings?.phone || "";
+    const email = settings?.email || "";
+    const address = locale === "ar" ? (settings?.address_ar || "مصر") : (settings?.address_en || "Egypt");
     const policy =
       locale === "ar"
         ? settings?.return_policy_ar || "يمكنك استبدال أو استرجاع قطع الغيار خلال 14 يوماً من تاريخ الاستلام."
@@ -229,14 +102,20 @@
             <div class="nav-links">
               <a href="${prefix}index.html">${tr.home}</a>
               <a href="${prefix}products.html">${tr.products}</a>
+              <a href="${prefix}part-search.html" style="color:#38bdf8;">📷 ${locale === "ar" ? "بحث بالصورة" : "Photo Search"}</a>
               <a href="${prefix}categories.html">${tr.categories}</a>
               <a href="${prefix}products.html?deals=true" style="color:#fbbf24;">${tr.offers}</a>
               <a href="${prefix}services.html">${tr.services}</a>
+              <a href="${prefix}roadside.html" style="color:#38bdf8;">🚨 ${tr.roadside}</a>
+              <a href="${prefix}garage.html">🚘 ${tr.garage}</a>
               <a href="${prefix}orders.html">${tr.orders}</a>
               <a href="${prefix}contact.html">${tr.contact}</a>
               ${user ? `<a href="${prefix}favorites.html">${locale === "ar" ? "المفضلة" : "Wishlist"}</a>` : ""}
             </div>
-            <a href="${prefix}admin/dashboard.html" style="font-size:12px;color:#cbd5e1;">⚙️ ${tr.admin}</a>
+            <div style="display:flex;gap:14px;align-items:center;">
+              <a href="${prefix}provider-portal.html" style="font-size:12px;color:#38bdf8;">🏪 ${tr.providerPortal}</a>
+              <a href="${prefix}admin/dashboard.html" style="font-size:12px;color:#cbd5e1;">⚙️ ${tr.admin}</a>
+            </div>
           </div>
         </nav>
       `;
@@ -277,9 +156,14 @@
             <h4 style="color:#fff;margin-top:0;">${locale === "ar" ? "روابط سريعة" : "Quick Links"}</h4>
             <div style="display:flex;flex-direction:column;gap:6px;font-size:13px;">
               <a href="${prefix}products.html">${tr.products}</a>
-              <a href="${prefix}categories.html">${tr.categories}</a>
               <a href="${prefix}services.html">${tr.services}</a>
-              <a href="${prefix}account.html">${tr.account}</a>
+              <a href="${prefix}roadside.html">${tr.roadside}</a>
+              <a href="${prefix}garage.html">${tr.garage}</a>
+              <a href="${prefix}provider-portal.html">${tr.providerPortal}</a>
+              <a href="${prefix}subscriptions.html">${locale === "ar" ? "باقات الشركاء" : "Partner Plans"}</a>
+              <a href="${prefix}track-order.html">${locale === "ar" ? "تتبع الطلب" : "Track Order"}</a>
+              <a href="${prefix}about.html">${locale === "ar" ? "من نحن" : "About Us"}</a>
+              <a href="${prefix}faq.html">${locale === "ar" ? "الأسئلة الشائعة والشروط" : "FAQ & Terms"}</a>
               <a href="${prefix}contact.html">${tr.contact}</a>
             </div>
           </div>
@@ -300,43 +184,70 @@
       `;
     }
 
-    // Floating social/contact launcher shared across storefront pages
-    if (!document.getElementById("carak-contact-widget")) {
-      const widget = document.createElement("div");
-      widget.id = "carak-contact-widget";
-      widget.className = "carak-contact-widget";
-      widget.innerHTML = `
-        <div class="carak-contact-links" id="carak-contact-links" hidden>
-          <a class="carak-social-link carak-whatsapp" href="#" aria-label="WhatsApp" title="WhatsApp" data-contact-placeholder="whatsapp">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11.8 11.8 0 0 0 2 17.7L.5 23.5l6-1.6A11.8 11.8 0 0 0 23.5 11a11.7 11.7 0 0 0-3-7.5ZM12 21a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.5.9.9-3.4-.2-.4A9.8 9.8 0 1 1 12 21Zm5.4-7.3c-.3-.2-1.7-.9-2-.9s-.5-.2-.7.2-.8.9-1 1.1-.4.2-.7.1a8 8 0 0 1-2.4-1.5 9 9 0 0 1-1.7-2.1c-.2-.3 0-.5.2-.7l.5-.6.2-.5-.1-.5-.9-2c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.5.1-.8.4s-1 1-1 2.3 1 2.7 1.2 2.9a11 11 0 0 0 4.2 4c.6.3 1.1.5 1.5.6.6.2 1.2.2 1.7.1.5-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.1-1.4-.1-.1-.3-.2-.6-.4Z"/></svg>
-          </a>
-          <a class="carak-social-link carak-facebook" href="#" aria-label="Facebook" title="Facebook" data-contact-placeholder="facebook">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.6V13h2.7v8h3.2Z"/></svg>
-          </a>
-          <a class="carak-social-link carak-instagram" href="#" aria-label="Instagram" title="Instagram" data-contact-placeholder="instagram">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2Zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.3-3.5a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"/></svg>
-          </a>
-        </div>
-        <button type="button" class="carak-contact-toggle" id="carak-contact-toggle" aria-label="${locale === "ar" ? "اتصل بنا" : "Contact us"}" aria-expanded="false" aria-controls="carak-contact-links">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.2 11 11 0 0 0 3.4.5 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17.8 17.8 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11 11 0 0 0 .5 3.4 1 1 0 0 1-.2 1l-2.2 2.4Z"/></svg>
-          <span>${locale === "ar" ? "اتصل بنا" : "Contact"}</span>
-        </button>
-      `;
-      document.body.appendChild(widget);
-      const toggle = widget.querySelector("#carak-contact-toggle");
-      const links = widget.querySelector("#carak-contact-links");
-      toggle.addEventListener("click", () => {
-        const opening = links.hidden;
-        links.hidden = !opening;
-        toggle.setAttribute("aria-expanded", String(opening));
-        widget.classList.toggle("is-open", opening);
-      });
-      widget.querySelectorAll("[data-contact-placeholder]").forEach(link => {
-        link.addEventListener("click", event => event.preventDefault());
-      });
+    updateHeaderBadges();
+
+    // Render active advertisements for matching page slots
+    const db = window.carakDb;
+    if (db && !isAdminPage) {
+      const slots = [
+        { id: "ad-slot-home", placement: "home" },
+        { id: "ad-slot-shop", placement: "shop_top" },
+        { id: "ad-slot-categories", placement: "categories" },
+        { id: "ad-slot-services", placement: "services" },
+      ].filter((s) => document.getElementById(s.id));
+
+      if (slots.length) {
+        const nowIso = new Date().toISOString();
+        const { data: ads } = await db
+          .from("advertisements")
+          .select("*")
+          .eq("is_active", true)
+          .in("placement", slots.map((s) => s.placement))
+          .order("sort_order");
+
+        slots.forEach((slot) => {
+          const el = document.getElementById(slot.id);
+          const matched = (ads || []).filter(
+            (a) => a.placement === slot.placement && (!a.start_at || a.start_at <= nowIso) && (!a.end_at || a.end_at > nowIso)
+          );
+          if (!matched.length) return;
+          const ad = matched[0];
+          el.innerHTML = `
+            <a href="${prefix}${window.escHtml(ad.link_url || "products.html")}" class="card" style="display:flex;align-items:center;gap:16px;padding:12px;border:1px solid #bfdbfe;background:#eff6ff;margin-bottom:16px;flex-wrap:wrap;" onclick="window.carakTrackAd('${ad.id}')">
+              <img src="${window.escHtml(ad.image_url)}" alt="${window.escHtml(ad.title_ar)}" style="width:140px;height:76px;object-fit:cover;border-radius:10px;">
+              <div style="flex:1;min-width:180px;">
+                <span class="status-pill" style="background:#2563eb;font-size:10px;">إعلان</span>
+                <strong style="display:block;font-size:15px;margin-top:4px;">${window.escHtml(ad.title_ar)}</strong>
+                ${ad.description_ar ? `<span style="font-size:12px;color:#475569;">${window.escHtml(ad.description_ar)}</span>` : ""}
+              </div>
+            </a>`;
+          db.rpc("track_ad_event", { p_ad_id: ad.id, p_event: "view" });
+        });
+        window.carakTrackAd = (adId) => db.rpc("track_ad_event", { p_ad_id: adId, p_event: "click" });
+      }
+
+      // Dynamic Announcement Ticker
+      const tickerEl = document.getElementById("announcement-ticker");
+      if (tickerEl && settings?.ticker_enabled !== false) {
+        const { data: msgs } = await db.from("announcement_messages").select("*").eq("is_active", true).order("sort_order");
+        if (msgs && msgs.length) {
+          tickerEl.style.display = "block";
+          tickerEl.innerHTML = `<div class="container" style="display:flex;gap:24px;overflow-x:auto;white-space:nowrap;font-size:13px;font-weight:700;">
+            ${msgs.map((m) => `<a href="${prefix}${window.escHtml(m.link_url || "products.html")}" style="color:#fbbf24;">📢 ${window.escHtml(locale === "ar" ? m.message_ar : (m.message_en || m.message_ar))}</a>`).join(" <span style='color:#475569;'>|</span> ")}
+          </div>`;
+        }
+      }
     }
 
-    updateHeaderBadges();
+    // Floating CARAK SOS Emergency Button on storefront pages
+    if (!isAdminPage && !document.getElementById("carak-sos-fab")) {
+      const sosBtn = document.createElement("a");
+      sosBtn.id = "carak-sos-fab";
+      sosBtn.href = `${prefix}roadside.html`;
+      sosBtn.innerHTML = `🚨 <span>${locale === "ar" ? "اطلب طوارئ الطريق" : "Roadside SOS"}</span>`;
+      sosBtn.style.cssText = "position:fixed;bottom:20px;left:20px;z-index:999;background:#dc2626;color:#fff;padding:12px 18px;border-radius:99px;font-weight:800;font-size:13px;box-shadow:0 8px 24px rgba(220,38,38,0.45);display:inline-flex;align-items:center;gap:6px;text-decoration:none;";
+      document.body.appendChild(sosBtn);
+    }
   }
 
   window.carakLayout = {

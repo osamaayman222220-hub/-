@@ -29,8 +29,11 @@
         <label><input type="radio" name="payment_method" value="instapay"> إنستا باي (InstaPay)</label>
 
         <div id="co-ref-box" class="alert alert-warn" style="display:none;margin-top:8px;">
-          <p style="margin:0 0 8px;">يرجى التحويل وإدخال رقم العملية المرجعي:</p>
-          <input type="text" id="co-payment-ref" class="form-control" placeholder="رقم العملية المرجعي">
+          <p id="co-transfer-target" style="margin:0 0 8px;font-weight:800;"></p>
+          <p style="margin:0 0 8px;font-size:12px;">يرجى التحويل وإدخال رقم العملية المرجعي أو رفع صورة إيصال التحويل. <strong>لن يُعتبر الدفع مكتملاً إلا بعد مراجعة وتأكيد الإدارة.</strong></p>
+          <input type="text" id="co-payment-ref" class="form-control" placeholder="رقم العملية المرجعي" style="margin-bottom:8px;">
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">صورة إثبات التحويل (اختياري/مستحسن - حد أقصى 5MB):</label>
+          <input type="file" id="co-proof-file" accept="image/png,image/jpeg,image/webp" class="form-control">
         </div>
       </div>
 

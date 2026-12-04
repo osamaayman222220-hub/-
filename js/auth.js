@@ -45,41 +45,54 @@
     }
 
     // =========================================================
-    // 2. REGISTER PAGE
+    // 2. REGISTER PAGE (Customer / Technician / Workshop)
     // =========================================================
     const regForm = document.getElementById("register-form");
     if (regForm) {
+      const typeInput = document.getElementById("reg-account-type");
+      const custFields = document.getElementById("reg-customer-fields");
+      const techFields = document.getElementById("reg-tech-fields");
+      const wsFields = document.getElementById("reg-workshop-fields");
+      const nameLbl = document.getElementById("lbl-reg-name");
+
+      document.querySelectorAll(".reg-type-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".reg-type-btn").forEach((b) => {
+            b.className = "btn btn-outline reg-type-btn";
+          });
+          btn.className = "btn btn-primary reg-type-btn";
+          const t = btn.dataset.type;
+          typeInput.value = t;
+          if (custFields) custFields.style.display = t === "customer" ? "block" : "none";
+          if (techFields) techFields.style.display = t === "technician" ? "flex" : "none";
+          if (wsFields) wsFields.style.display = t === "workshop" ? "flex" : "none";
+          if (nameLbl) nameLbl.textContent = t === "workshop" ? "اسم المسؤول عن الورشة *" : "الاسم بالكامل *";
+        });
+      });
+
       regForm.addEventListener("submit", async (e) => {
         e.preventDefault();
         const errBox = document.getElementById("auth-error");
+        const okBox = document.getElementById("auth-success");
         errBox.style.display = "none";
+        if (okBox) okBox.style.display = "none";
         if (!db) {
           errBox.textContent = "يرجى ضبط مفاتيح Supabase في js/config.js";
           errBox.style.display = "block";
           return;
         }
+        const accType  = typeInput?.value || "customer";
         const fullName = document.getElementById("reg-name").value.trim();
         const phone    = document.getElementById("reg-phone").value.trim();
         const email    = document.getElementById("reg-email").value.trim();
         const password = document.getElementById("reg-password").value;
-        const photoInput = document.getElementById("reg-photo");
-        const photoFile = photoInput?.files?.[0] || null;
-
-        if (!photoFile) {
-          errBox.textContent = locale === "ar" ? "من فضلك اختر صورتك الشخصية." : "Please choose a profile photo.";
-          errBox.style.display = "block";
-          return;
-        }
-        if (!["image/jpeg", "image/png", "image/webp"].includes(photoFile.type) || photoFile.size > 2 * 1024 * 1024) {
-          errBox.textContent = locale === "ar" ? "الصورة يجب أن تكون JPG أو PNG أو WEBP وبحجم أقصى 2 ميجابايت." : "Photo must be JPG, PNG or WEBP and no larger than 2 MB.";
-          errBox.style.display = "block";
-          return;
-        }
+        const gov      = document.getElementById("reg-gov")?.value.trim() || "القاهرة";
+        const city     = document.getElementById("reg-city")?.value.trim() || "";
 
         const { data, error } = await db.auth.signUp({
           email,
           password,
-          options: { data: { full_name: fullName } },
+          options: { data: { full_name: fullName, account_type: accType } },
         });
         if (error) {
           errBox.textContent = error.message;
@@ -87,42 +100,79 @@
           return;
         }
 
-        // A session is returned immediately only when Supabase email confirmation is disabled.
-        // Never redirect an unconfirmed user to the protected account page.
-        if (!data.session || !data.user) {
-          errBox.textContent = locale === "ar"
-            ? "تأكيد البريد الإلكتروني ما زال مفعّلًا في إعدادات Supabase. عطّل خيار تأكيد البريد حتى يتم إنشاء الحساب والدخول مباشرةً دون رسالة تأكيد."
-            : "Email confirmation is still enabled in Supabase. Disable email confirmation to allow direct signup without a confirmation email.";
-          errBox.style.display = "block";
-          return;
+        if (data.user) {
+          let avatarUrl = null;
+          const avatarFile = document.getElementById("reg-avatar")?.files?.[0];
+          if (avatarFile && data.session) {
+            const path = `${data.user.id}/${Date.now()}-${avatarFile.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+            const { error: avErr } = await db.storage.from("avatars").upload(path, avatarFile);
+            if (!avErr) avatarUrl = db.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+          }
+
+          const addrText = document.getElementById("reg-address")?.value.trim();
+          const savedAddrs = addrText ? [{ id: `addr-${Date.now()}`, label: "العنوان الرئيسي", gov, city, street: addrText, zip: "" }] : [];
+
+          await db.from("profiles").update({
+            full_name: fullName,
+            phone,
+            avatar_url: avatarUrl,
+            ...(savedAddrs.length ? { saved_addresses: savedAddrs } : {}),
+          }).eq("id", data.user.id);
+
+          if (accType === "technician") {
+            let docs = [];
+            const certFile = document.getElementById("tech-certs")?.files?.[0];
+            if (certFile && data.session) {
+              const cPath = `${data.user.id}/cert-${Date.now()}-${certFile.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+              const { error: cErr } = await db.storage.from("provider-docs").upload(cPath, certFile);
+              if (!cErr) docs.push(cPath);
+            }
+            const specs = (document.getElementById("tech-specialties")?.value || "").split(/[،,]/).map((s) => s.trim()).filter(Boolean);
+            const areas = (document.getElementById("tech-areas")?.value || "").split(/[،,]/).map((s) => s.trim()).filter(Boolean);
+            await db.from("provider_profiles").insert({
+              user_id: data.user.id,
+              provider_type: "technician",
+              business_name: fullName,
+              phone,
+              governorate: gov,
+              city,
+              address: areas.join(" - ") || city,
+              specialties: specs,
+              experience_years: Number(document.getElementById("tech-exp")?.value || 0),
+              home_service: document.getElementById("tech-home-srv")?.checked || false,
+              covered_areas: areas,
+              description_ar: document.getElementById("tech-bio")?.value.trim() || "",
+              avatar_url: avatarUrl,
+              documents: docs,
+              verification_status: "pending",
+            });
+          } else if (accType === "workshop") {
+            const wsName = document.getElementById("ws-name")?.value.trim() || fullName;
+            const wsSrvs = (document.getElementById("ws-services")?.value || "").split(/[،,]/).map((s) => s.trim()).filter(Boolean);
+            await db.from("provider_profiles").insert({
+              user_id: data.user.id,
+              provider_type: "workshop",
+              business_name: wsName,
+              manager_name: document.getElementById("ws-manager")?.value.trim() || fullName,
+              phone,
+              governorate: gov,
+              city,
+              address: document.getElementById("ws-address")?.value.trim() || city,
+              working_hours: document.getElementById("ws-hours")?.value.trim() || "9 ص - 9 م",
+              specialties: wsSrvs,
+              description_ar: document.getElementById("ws-desc")?.value.trim() || "",
+              avatar_url: avatarUrl,
+              verification_status: "pending",
+            });
+          }
         }
 
-        const extension = photoFile.type === "image/png" ? "png" : photoFile.type === "image/webp" ? "webp" : "jpg";
-        const photoPath = `${data.user.id}/profile.${extension}`;
-        const { error: photoError } = await db.storage.from("profile-photos").upload(photoPath, photoFile, {
-          upsert: true,
-          contentType: photoFile.type,
-          cacheControl: "3600"
-        });
-        if (photoError) {
-          errBox.textContent = locale === "ar"
-            ? "تم إنشاء الحساب، لكن تعذر رفع الصورة. سجّل الدخول وحاول رفعها مرة أخرى من حسابك. " + photoError.message
-            : "Account created, but photo upload failed. Sign in and try again. " + photoError.message;
-          errBox.style.display = "block";
+        if (!data.session && okBox) {
+          okBox.style.display = "block";
+          okBox.textContent = "تم إنشاء الحساب! إذا كان تأكيد البريد مفعلاً في إعدادات Supabase، يرجى تعطيل Confirm Email من لوحة Supabase أو تسجيل الدخول بعد التفعيل.";
           return;
         }
-        const { data: photoData } = db.storage.from("profile-photos").getPublicUrl(photoPath);
-        const { error: profileError } = await db.from("profiles").update({
-          full_name: fullName,
-          phone,
-          avatar_url: photoData.publicUrl
-        }).eq("id", data.user.id);
-        if (profileError) {
-          errBox.textContent = locale === "ar" ? "تم رفع الصورة لكن تعذر حفظ بيانات الملف الشخصي: " + profileError.message : "Photo uploaded but profile could not be saved: " + profileError.message;
-          errBox.style.display = "block";
-          return;
-        }
-        window.location.href = "account.html";
+        window.location.href = accType === "customer" ? "account.html" : "provider-portal.html";
       });
     }
 
@@ -147,7 +197,76 @@
         document.getElementById("prof-email").value = user.email || "";
         document.getElementById("prof-name").value  = profile.full_name || "";
         document.getElementById("prof-phone").value = profile.phone || "";
+        const avImg = document.getElementById("prof-avatar-img");
+        if (avImg && profile.avatar_url) avImg.src = profile.avatar_url;
       }
+
+      document.getElementById("prof-avatar-input")?.addEventListener("change", async (e) => {
+        const f = e.target.files?.[0];
+        if (!f) return;
+        if (!["image/png", "image/jpeg", "image/webp"].includes(f.type) || f.size > 5 * 1024 * 1024) {
+          alert("صيغة الصورة يجب أن تكون PNG/JPG/WEBP وبحد أقصى 5 ميجابايت.");
+          return;
+        }
+        const path = `${user.id}/${Date.now()}-${f.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+        const { error: upErr } = await db.storage.from("avatars").upload(path, f);
+        if (upErr) { alert(upErr.message); return; }
+        const url = db.storage.from("avatars").getPublicUrl(path).data.publicUrl;
+        await db.from("profiles").update({ avatar_url: url }).eq("id", user.id);
+        document.getElementById("prof-avatar-img").src = url;
+        alert("تم تحديث الصورة الشخصية ✓");
+      });
+
+      // --- Customer Service Bookings ---
+      const loadCustomerBookings = async () => {
+        const bkListEl = document.getElementById("account-bookings-list");
+        if (!bkListEl) return;
+        const { data: myBookings } = await db
+          .from("service_bookings")
+          .select("*, services(name_ar), provider_profiles(business_name)")
+          .eq("user_id", user.id)
+          .order("created_at", { ascending: false });
+        bkListEl.innerHTML = (myBookings || []).length
+          ? myBookings.map((b) => `
+            <div style="border:1px solid #e2e8f0;border-radius:10px;padding:12px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+              <div>
+                <strong>${window.escHtml(b.services?.name_ar || "خدمة صيانة")}</strong>
+                ${b.provider_profiles ? `<span style="font-size:12px;color:#0284c7;"> • ${window.escHtml(b.provider_profiles.business_name)}</span>` : ""}
+                <div style="font-size:12px;color:#64748b;">${b.booking_date} ${b.booking_time} • ${window.escHtml(b.car_info?.summary || "")}</div>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span class="status-pill">${b.status}</span>
+                <strong>${Number(b.price_egp || 0).toLocaleString()} ج.م</strong>
+                ${["pending", "accepted", "confirmed"].includes(b.status) ? `<button type="button" class="btn btn-sm btn-outline" style="color:#dc2626;" onclick="window.cancelMyBooking('${b.id}')">إلغاء</button>` : ""}
+                ${b.status === "completed" ? `<button type="button" class="btn btn-sm btn-navy" onclick="window.rateCompletedBooking('${b.id}', '${b.provider_id || ""}')">★ تقييم</button>` : ""}
+              </div>
+            </div>`).join("")
+          : `<p style="font-size:13px;color:#64748b;">لا توجد حجوزات صيانة سابقة.</p>`;
+      };
+
+      window.cancelMyBooking = async (id) => {
+        if (!confirm("هل تريد إلغاء هذا الحجز؟")) return;
+        const { error } = await db.rpc("cancel_own_booking", { p_booking_id: id });
+        if (error) alert(error.message);
+        else loadCustomerBookings();
+      };
+
+      window.rateCompletedBooking = async (bookingId, providerId) => {
+        const rating = Number(prompt("أدخل التقييم من 1 إلى 5 نجوم:", "5"));
+        if (!rating || rating < 1 || rating > 5) return;
+        const comment = prompt("اكتب تعليقك حول الخدمة:") || "خدمة ممتازة";
+        const { error } = await db.from("reviews").insert({
+          user_id: user.id,
+          booking_id: bookingId,
+          provider_id: providerId || null,
+          rating,
+          comment: comment.trim(),
+        });
+        if (error) alert(error.message);
+        else alert("شكراً لتقييمك! ✓");
+      };
+
+      await loadCustomerBookings();
 
       // --- Profile Update ---
       document.getElementById("profile-form")?.addEventListener("submit", async (e) => {
@@ -310,26 +429,59 @@
       }
       const { data: orders } = await db
         .from("orders")
-        .select("*, order_items(*, products(slug))")
+        .select("*, order_items(*, products(slug)), order_status_history(*)")
         .eq("user_id", user.id)
         .order("created_at", { ascending: false });
+
+      window.requestOrderReturn = async (orderId, total) => {
+        const reason = prompt(locale === "ar" ? "اذكر سبب طلب المرتجع / الاسترداد:" : "Reason for return/refund:");
+        if (!reason || !reason.trim()) return;
+        const { error } = await db.from("return_requests").insert({
+          order_id: orderId,
+          user_id: user.id,
+          reason: reason.trim(),
+          refund_amount_egp: Number(total || 0),
+        });
+        if (error) alert(error.message);
+        else alert(locale === "ar" ? "تم إرسال طلب المرتجع للمراجعة ✓" : "Return request submitted ✓");
+      };
+
+      window.printInvoice = (orderNum, total, itemsJson) => {
+        const items = JSON.parse(decodeURIComponent(itemsJson));
+        const win = window.open("", "_blank", "width=720,height=700");
+        win.document.write(`
+          <html lang="ar" dir="rtl"><head><title>فاتورة ${window.escHtml(orderNum)}</title>
+          <style>body{font-family:sans-serif;padding:24px;color:#0b172a}table{width:100%;border-collapse:collapse;margin-top:16px}th,td{border:1px solid #cbd5e1;padding:8px;text-align:right}</style>
+          </head><body>
+          <h2>CARAK – كارك | فاتورة طلب #${window.escHtml(orderNum)}</h2>
+          <table><thead><tr><th>القطعة</th><th>الكمية</th><th>الإجمالي</th></tr></thead>
+          <tbody>${items.map(i => `<tr><td>${window.escHtml(i.product_name_ar)}</td><td>${i.quantity}</td><td>${i.line_total_egp} ج.م</td></tr>`).join("")}</tbody></table>
+          <h3 style="color:#dc2626;">الإجمالي النهائي: ${Number(total).toLocaleString()} ج.م</h3>
+          <script>window.print();<\/script></body></html>`);
+        win.document.close();
+      };
 
       if (!orders || orders.length === 0) {
         ordersContainer.innerHTML = `<div class="card"><p>لا توجد طلبات سابقة.</p><a href="products.html" class="btn btn-primary" style="margin-top:12px;">تصفح المتجر</a></div>`;
       } else {
-        ordersContainer.innerHTML = orders.map(o => `
+        ordersContainer.innerHTML = orders.map(o => {
+          const payBadgeColor = o.payment_status === "paid" ? "#059669" : o.payment_status === "rejected" ? "#dc2626" : "#d97706";
+          const payLabel = tr.paymentStatuses?.[o.payment_status] || o.payment_status || "unpaid";
+          const history = (o.order_status_history || []).sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+          return `
           <div class="card" style="margin-bottom:16px;">
             <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;border-bottom:1px solid #e2e8f0;padding-bottom:10px;margin-bottom:10px;">
               <div>
                 <strong>${window.escHtml(o.order_number)}</strong>
                 <div style="font-size:12px;color:#64748b;">${new Date(o.created_at).toLocaleDateString("ar-EG")}</div>
               </div>
-              <div style="display:flex;align-items:center;gap:12px;">
+              <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
                 <span class="status-pill">${tr.orderStatuses[o.status] || o.status}</span>
+                <span class="status-pill" style="background:${payBadgeColor};">${payLabel}</span>
                 <strong style="color:#dc2626;">${Number(o.total_egp).toLocaleString()} ${tr.currency}</strong>
               </div>
             </div>
-            ${o.payment_method ? `<div style="font-size:12px;color:#64748b;margin-bottom:8px;">طريقة الدفع: <strong>${window.escHtml(o.payment_method)}</strong></div>` : ""}
+            ${o.payment_method ? `<div style="font-size:12px;color:#64748b;margin-bottom:8px;">طريقة الدفع: <strong>${window.escHtml(o.payment_method)}</strong> ${o.payment_reference ? `• مرجع: <code>${window.escHtml(o.payment_reference)}</code>` : ""}</div>` : ""}
             ${o.tracking_number ? `<div class="alert alert-warn" style="padding:8px 12px;font-size:12px;margin-bottom:8px;">رقم التتبع: <strong>${window.escHtml(o.tracking_number)}</strong></div>` : ""}
             <div style="font-size:13px;">
               ${(o.order_items || []).map(it => `
@@ -343,7 +495,13 @@
                   </div>
                 </div>`).join("")}
             </div>
-          </div>`).join("");
+            ${history.length ? `<div style="margin-top:10px;font-size:11px;color:#64748b;display:flex;gap:8px;flex-wrap:wrap;"><strong>سجل الحالة:</strong> ${history.map(h => `<span>${tr.orderStatuses[h.new_status] || h.new_status} (${new Date(h.created_at).toLocaleDateString("ar-EG")})</span>`).join(" ← ")}</div>` : ""}
+            <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap;">
+              <button type="button" class="btn btn-sm btn-outline" onclick="window.printInvoice('${window.escHtml(o.order_number)}', ${o.total_egp}, '${encodeURIComponent(JSON.stringify(o.order_items || []))}')">🖨️ طباعة الفاتورة</button>
+              ${o.status === "delivered" ? `<button type="button" class="btn btn-sm btn-outline" style="color:#dc2626;" onclick="window.requestOrderReturn('${o.id}', ${o.total_egp})">↩️ طلب مرتجع</button>` : ""}
+            </div>
+          </div>`;
+        }).join("");
       }
     }
 
@@ -367,14 +525,19 @@
       }
 
       list.innerHTML = notifs.map(n => `
-        <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #f1f5f9;${!n.is_read ? "background:#fffbeb;border-radius:8px;padding:10px;" : ""}">
+        <div onclick="window.markNotifRead('${n.id}')" style="cursor:pointer;display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #f1f5f9;${!n.is_read ? "background:#fffbeb;border-radius:8px;padding:10px;" : ""}">
           <span style="font-size:20px;">${n.type === "order" ? "📦" : n.type === "promo" ? "🎁" : "🔔"}</span>
           <div style="flex:1;">
-            <div style="font-size:13px;font-weight:${n.is_read ? "normal" : "700"};">${window.escHtml(n.message)}</div>
+            <div style="font-size:13px;font-weight:${n.is_read ? "normal" : "700"};">${window.escHtml(n.message || n.body_ar || n.title_ar || "")}</div>
             <div style="font-size:11px;color:#94a3b8;margin-top:4px;">${new Date(n.created_at).toLocaleString("ar-EG")}</div>
           </div>
           ${!n.is_read ? `<span style="width:8px;height:8px;background:#dc2626;border-radius:50%;flex-shrink:0;margin-top:5px;"></span>` : ""}
         </div>`).join("");
+
+      window.markNotifRead = async (id) => {
+        await db.from("notifications").update({ is_read: true }).eq("id", id).eq("user_id", userId);
+        loadNotifications(db, userId, locale);
+      };
     }
 
     function renderAddresses(addresses, db, userId) {

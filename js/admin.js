@@ -7,15 +7,26 @@
     { mod: "dashboard", href: "dashboard.html", label: "📊 لوحة الإحصائيات" },
     { mod: "products", href: "products.html", label: "📦 إدارة المنتجات" },
     { mod: "categories", href: "categories.html", label: "🗂️ إدارة الأقسام" },
-    { mod: "services", href: "services.html", label: "🔧 الخدمات والحجوزات" },
     { mod: "orders", href: "orders.html", label: "🛍️ إدارة الطلبات" },
+    { mod: "payments", href: "payments.html", label: "💳 المدفوعات والمرتجعات" },
+    { mod: "merchants", href: "merchants.html", label: "🏪 التجار والموردين" },
+    { mod: "workshops", href: "workshops.html", label: "🏭 الورش والمراكز" },
+    { mod: "roadside", href: "roadside.html", label: "🚨 الإنقاذ على الطريق" },
+    { mod: "services", href: "services.html", label: "🔧 الخدمات والحجوزات" },
     { mod: "inventory", href: "inventory.html", label: "📉 إدارة المخزون" },
     { mod: "customers", href: "customers.html", label: "👥 إدارة العملاء" },
     { mod: "reviews", href: "reviews.html", label: "💬 إدارة التقييمات" },
     { mod: "coupons", href: "coupons.html", label: "🎟️ الكوبونات والعروض" },
-    { mod: "banners", href: "banners.html", label: "🖼️ إدارة البانرات" },
+    { mod: "banners", href: "banners.html", label: "🖼️ البانرات والفيديو" },
+    { mod: "ads", href: "ads.html", label: "📢 إدارة الإعلانات" },
+    { mod: "subscriptions", href: "subscriptions.html", label: "💎 الباقات والاشتراكات" },
+    { mod: "content", href: "content.html", label: "📝 المحتوى والأسئلة" },
+    { mod: "support", href: "support.html", label: "🎧 الشكاوى والدعم" },
+    { mod: "reports", href: "reports.html", label: "📈 التقارير والتصدير" },
+    { mod: "audit", href: "audit.html", label: "🛡️ سجل الإدارة" },
+    { mod: "database", href: "database.html", label: "🗄️ Database Explorer" },
     { mod: "settings", href: "settings.html", label: "⚙️ إعدادات الموقع" },
-    { mod: "employees", href: "employees.html", label: "🛡️ الموظفون والصلاحيات" },
+    { mod: "employees", href: "employees.html", label: "🔐 الموظفون والصلاحيات" },
   ];
 
   async function initAdminShell() {
@@ -81,7 +92,7 @@
     // 1. DASHBOARD
     if (document.getElementById("admin-dashboard-page")) {
       const [oRes, pRes, cRes] = await Promise.all([
-        db.from("orders").select("*").order("created_at", { ascending: false }),
+        db.from("orders").select("*, order_items(quantity, line_total_egp, unit_cost_egp)").order("created_at", { ascending: false }),
         db.from("products").select("id, name_ar, stock_qty, is_best_seller"),
         db.from("profiles").select("id", { count: "exact", head: true }),
       ]);
@@ -97,13 +108,25 @@
           if (period === "month") return d.getMonth() === now.getMonth() && d.getFullYear() === now.getFullYear();
           return d.getFullYear() === now.getFullYear();
         });
-        const valid = filtered.filter((o) => o.status !== "cancelled" && o.status !== "returned");
+        const valid = filtered.filter((o) => o.status !== "cancelled" && o.status !== "returned" && o.status !== "refunded");
         const sales = valid.reduce((s, o) => s + Number(o.total_egp || 0), 0);
 
+        // Calculate REAL profit from order_items unit_cost_egp (NEVER fake 25% estimate)
+        let hasCostData = false;
+        let realProfit = 0;
+        valid.forEach((o) => {
+          (o.order_items || []).forEach((it) => {
+            if (it.unit_cost_egp !== null && it.unit_cost_egp !== undefined) {
+              hasCostData = true;
+              realProfit += Number(it.line_total_egp || 0) - Number(it.unit_cost_egp) * Number(it.quantity || 1);
+            }
+          });
+        });
+
         document.getElementById("kpi-sales").textContent = `${sales.toLocaleString()} ج.م`;
-        document.getElementById("kpi-profit").textContent = `${Math.round(sales * 0.25).toLocaleString()} ج.م`;
+        document.getElementById("kpi-profit").textContent = hasCostData ? `${Math.round(realProfit).toLocaleString()} ج.م` : "غير محسوب";
         document.getElementById("kpi-orders").textContent = String(filtered.length);
-        document.getElementById("kpi-new-orders").textContent = String(filtered.filter((o) => o.status === "new").length);
+        document.getElementById("kpi-new-orders").textContent = String(filtered.filter((o) => o.status === "new" || o.status === "pending").length);
         document.getElementById("kpi-products").textContent = String(products.length);
         document.getElementById("kpi-out").textContent = String(products.filter((p) => p.stock_qty <= 0).length);
         document.getElementById("kpi-customers").textContent = String(cRes.count || 0);
@@ -479,11 +502,15 @@
           .join("");
       };
       window.updOrderStatus = async (id, status) => {
-        await db.from("orders").update({ status }).eq("id", id);
+        const trk = document.getElementById(`trk-${id}`)?.value.trim() || null;
+        const { error } = await db.rpc("admin_update_order_status", { p_order_id: id, p_new_status: status, p_tracking_number: trk });
+        if (error) alert(error.message);
         loadOrders();
       };
       window.saveTracking = async (id) => {
-        await db.from("orders").update({ tracking_number: document.getElementById(`trk-${id}`).value.trim() }).eq("id", id);
+        const trk = document.getElementById(`trk-${id}`).value.trim();
+        await db.from("orders").update({ tracking_number: trk }).eq("id", id);
+        await db.rpc("log_admin_action", { p_action: "update_tracking", p_entity_type: "order", p_entity_id: id, p_details: { tracking: trk } });
         loadOrders();
       };
       loadOrders();
@@ -649,6 +676,15 @@
         document.getElementById("st-whatsapp").value = s.whatsapp || "";
         document.getElementById("st-email").value = s.email || "";
         document.getElementById("st-addr").value = s.address_ar || "";
+        if (document.getElementById("st-vc")) document.getElementById("st-vc").value = s.vodafone_cash_number || "";
+        if (document.getElementById("st-ip")) document.getElementById("st-ip").value = s.instapay_address || "";
+        if (document.getElementById("st-benef")) document.getElementById("st-benef").value = s.payment_beneficiary_name || "";
+        if (document.getElementById("st-pay-inst")) document.getElementById("st-pay-inst").value = s.payment_instructions || "";
+        if (document.getElementById("st-comm")) document.getElementById("st-comm").value = s.commission_parts_percent ?? s.commission_percent ?? 10;
+        if (document.getElementById("st-comm-ws")) document.getElementById("st-comm-ws").value = s.commission_workshops_percent ?? 10;
+        if (document.getElementById("st-comm-srv")) document.getElementById("st-comm-srv").value = s.commission_services_percent ?? 10;
+        if (document.getElementById("st-comm-rs")) document.getElementById("st-comm-rs").value = s.commission_roadside_percent ?? 10;
+        if (document.getElementById("st-add-fee")) document.getElementById("st-add-fee").value = s.additional_fee_egp ?? 0;
         document.getElementById("st-policy").value = s.return_policy_ar || "";
       }
       document.getElementById("settings-form")?.addEventListener("submit", async (e) => {
@@ -661,9 +697,20 @@
             whatsapp: document.getElementById("st-whatsapp").value.trim(),
             email: document.getElementById("st-email").value.trim(),
             address_ar: document.getElementById("st-addr").value.trim(),
+            vodafone_cash_number: document.getElementById("st-vc")?.value.trim() || null,
+            instapay_address: document.getElementById("st-ip")?.value.trim() || null,
+            payment_beneficiary_name: document.getElementById("st-benef")?.value.trim() || null,
+            payment_instructions: document.getElementById("st-pay-inst")?.value.trim() || null,
+            commission_percent: Number(document.getElementById("st-comm")?.value || 10),
+            commission_parts_percent: Number(document.getElementById("st-comm")?.value || 10),
+            commission_workshops_percent: Number(document.getElementById("st-comm-ws")?.value || 10),
+            commission_services_percent: Number(document.getElementById("st-comm-srv")?.value || 10),
+            commission_roadside_percent: Number(document.getElementById("st-comm-rs")?.value || 10),
+            additional_fee_egp: Number(document.getElementById("st-add-fee")?.value || 0),
             return_policy_ar: document.getElementById("st-policy").value.trim(),
           })
           .eq("id", 1);
+        await db.rpc("log_admin_action", { p_action: "update_settings", p_entity_type: "site_settings", p_entity_id: "1" });
         alert("تم حفظ إعدادات الموقع ✓");
       });
     }
@@ -694,6 +741,415 @@
         loadEmp();
       });
       loadEmp();
+    }
+
+    // 13. ADMIN MERCHANTS
+    if (document.getElementById("admin-merchants-page")) {
+      const loadMerchants = async () => {
+        const [{ data: list }, { data: pendingProds }] = await Promise.all([
+          db.from("provider_profiles").select("*, profiles(full_name, email)").eq("provider_type", "merchant").order("created_at", { ascending: false }),
+          db.from("products").select("*, provider_profiles(business_name)").not("merchant_id", "is", null).order("created_at", { ascending: false }),
+        ]);
+        document.getElementById("admin-merchants-body").innerHTML = (list || []).map((m) => `<tr>
+          <td><strong>${window.escHtml(m.business_name)}</strong></td>
+          <td>${window.escHtml(m.profiles?.full_name || m.profiles?.email || "—")}</td>
+          <td>${window.escHtml(m.phone)}</td>
+          <td>${window.escHtml(m.governorate)}</td>
+          <td><span class="status-pill">${m.verification_status}</span></td>
+          <td>${m.commission_rate || 10}%</td>
+          <td style="display:flex;gap:6px;">
+            <button class="btn btn-sm btn-primary" onclick="window.setProviderStatus('${m.id}', 'approved')">اعتماد</button>
+            <button class="btn btn-sm btn-outline" onclick="window.setProviderStatus('${m.id}', 'suspended')">تعليق</button>
+          </td>
+        </tr>`).join("") || `<tr><td colspan="7">لا يوجد تجار مسجلون.</td></tr>`;
+
+        document.getElementById("admin-merchant-products-body").innerHTML = (pendingProds || []).map((pr) => `<tr>
+          <td><strong>${window.escHtml(pr.name_ar)}</strong></td>
+          <td>${window.escHtml(pr.provider_profiles?.business_name || "—")}</td>
+          <td>${window.escHtml(pr.part_number)}</td>
+          <td>${pr.price_egp} ج.م</td>
+          <td>${pr.stock_qty}</td>
+          <td>
+            <button class="btn btn-sm btn-navy" onclick="window.approveMerchantProd('${pr.id}', true)">${pr.approval_status === "approved" ? "معتمد ✓" : "اعتماد ونشر"}</button>
+          </td>
+        </tr>`).join("") || `<tr><td colspan="6">لا توجد منتجات تجار.</td></tr>`;
+      };
+      window.setProviderStatus = async (id, status) => {
+        await db.from("provider_profiles").update({ verification_status: status, verified_at: new Date().toISOString() }).eq("id", id);
+        await db.rpc("log_admin_action", { p_action: "verify_provider", p_entity_type: "provider_profiles", p_entity_id: id, p_details: { status } });
+        loadMerchants();
+      };
+      window.approveMerchantProd = async (id, pub) => {
+        await db.from("products").update({ approval_status: "approved", is_published: pub }).eq("id", id);
+        await db.rpc("log_admin_action", { p_action: "approve_merchant_product", p_entity_type: "products", p_entity_id: id });
+        loadMerchants();
+      };
+      loadMerchants();
+    }
+
+    // 14. ADMIN WORKSHOPS & TECHNICIANS
+    if (document.getElementById("admin-workshops-page")) {
+      const loadWs = async () => {
+        const { data } = await db.from("provider_profiles").select("*").in("provider_type", ["workshop", "technician"]).order("created_at", { ascending: false });
+        document.getElementById("admin-workshops-body").innerHTML = (data || []).map((w) => `<tr>
+          <td><strong>${window.escHtml(w.business_name)}</strong> <span style="font-size:11px;color:#64748b;">(${w.provider_type === "technician" ? "فني" : "ورشة"})</span></td>
+          <td>${window.escHtml(w.phone)}</td>
+          <td>${window.escHtml(w.governorate)} - ${window.escHtml(w.city)}</td>
+          <td>${window.escHtml(w.working_hours || "—")}</td>
+          <td><span class="status-pill">${w.verification_status}</span></td>
+          <td style="display:flex;gap:6px;">
+            <button class="btn btn-sm btn-primary" onclick="window.setWsStatus('${w.id}', 'approved')">اعتماد</button>
+            <button class="btn btn-sm btn-outline" style="color:#dc2626;" onclick="window.setWsStatus('${w.id}', 'rejected')">رفض</button>
+            <button class="btn btn-sm btn-outline" onclick="window.setWsStatus('${w.id}', 'suspended')">تعليق</button>
+          </td>
+        </tr>`).join("") || `<tr><td colspan="6">لا توجد ورش أو فنيون مسجلون.</td></tr>`;
+      };
+      window.setWsStatus = async (id, status) => {
+        await db.from("provider_profiles").update({ verification_status: status, verified_at: new Date().toISOString() }).eq("id", id);
+        await db.rpc("log_admin_action", { p_action: "verify_workshop", p_entity_type: "provider_profiles", p_entity_id: id, p_details: { status } });
+        loadWs();
+      };
+      loadWs();
+    }
+
+    // 15. ADMIN ROADSIDE
+    if (document.getElementById("admin-roadside-page")) {
+      const loadRs = async () => {
+        const [{ data: provs }, { data: reqs }] = await Promise.all([
+          db.from("provider_profiles").select("*").eq("provider_type", "roadside").order("created_at", { ascending: false }),
+          db.from("roadside_requests").select("*").order("created_at", { ascending: false }),
+        ]);
+        document.getElementById("admin-rs-providers-body").innerHTML = (provs || []).map((p) => `<tr>
+          <td><strong>${window.escHtml(p.business_name)}</strong></td>
+          <td>${window.escHtml(p.phone)}</td>
+          <td>${window.escHtml(p.governorate)}</td>
+          <td><span class="status-pill">${p.verification_status}</span></td>
+          <td><button class="btn btn-sm btn-primary" onclick="window.setRsProv('${p.id}', 'approved')">اعتماد</button></td>
+        </tr>`).join("") || `<tr><td colspan="5">لا يوجد مزودو إنقاذ.</td></tr>`;
+        const approvedProvs = (provs || []).filter((p) => p.verification_status === "approved");
+        document.getElementById("admin-rs-requests-body").innerHTML = (reqs || []).map((r) => `<tr>
+          <td><strong>${window.escHtml(r.request_number)}</strong></td>
+          <td>${window.escHtml(r.service_type)}</td>
+          <td>${window.escHtml(r.governorate)} - ${window.escHtml(r.location_text)}</td>
+          <td>${window.escHtml(r.phone)}</td>
+          <td><input id="rs-pr-${r.id}" type="number" class="form-control" style="width:90px;" value="${r.agreed_price_egp || 0}"></td>
+          <td>
+            <select id="rs-prov-${r.id}" class="form-control" style="width:auto;margin-bottom:4px;">
+              <option value="">تعيين مزود...</option>
+              ${approvedProvs.map((ap) => `<option value="${ap.id}" ${r.provider_id === ap.id ? "selected" : ""}>${window.escHtml(ap.business_name)}</option>`).join("")}
+            </select>
+            <select id="rs-st-${r.id}" class="form-control" style="width:auto;">
+              ${["pending", "searching", "assigned", "accepted", "en_route", "arrived", "in_progress", "completed", "cancelled", "no_provider"].map((st) => `<option value="${st}" ${r.status === st ? "selected" : ""}>${st}</option>`).join("")}
+            </select>
+            <button class="btn btn-sm btn-navy" style="margin-top:4px;" onclick="window.updRoadside('${r.id}', '${r.user_id}')">حفظ</button>
+          </td>
+        </tr>`).join("") || `<tr><td colspan="6">لا توجد طلبات إنقاذ.</td></tr>`;
+      };
+      window.setRsProv = async (id, status) => {
+        await db.from("provider_profiles").update({ verification_status: status, verified_at: new Date().toISOString() }).eq("id", id);
+        loadRs();
+      };
+      window.updRoadside = async (id, userId) => {
+        const provId = document.getElementById(`rs-prov-${id}`).value || null;
+        const status = document.getElementById(`rs-st-${id}`).value;
+        const price = Number(document.getElementById(`rs-pr-${id}`).value || 0);
+        await db.from("roadside_requests").update({ provider_id: provId, status, agreed_price_egp: price }).eq("id", id);
+        if (userId) {
+          await db.from("notifications").insert({ user_id: userId, type: "order", title_ar: "تحديث طلب الطوارئ CARAK SOS", title_en: "SOS Update", body_ar: `حالة طلب الطوارئ: ${status}`, body_en: `SOS status: ${status}`, message: `تحديث طلب الطوارئ: ${status}`, link_url: "roadside.html" });
+        }
+        await db.rpc("log_admin_action", { p_action: "update_roadside_request", p_entity_type: "roadside_requests", p_entity_id: id, p_details: { status, provId, price } });
+        loadRs();
+      };
+      loadRs();
+    }
+
+    // 16. ADMIN PAYMENTS & RETURNS
+    if (document.getElementById("admin-payments-page")) {
+      const loadPays = async () => {
+        const [{ data: pays }, { data: rets }] = await Promise.all([
+          db.from("payments").select("*, orders(order_number)").order("created_at", { ascending: false }),
+          db.from("return_requests").select("*, orders(order_number)").order("created_at", { ascending: false }),
+        ]);
+        document.getElementById("admin-payments-body").innerHTML = (pays || []).map((p) => `<tr>
+          <td><strong>${window.escHtml(p.orders?.order_number || p.order_id)}</strong></td>
+          <td>${window.escHtml(p.payment_method)}</td>
+          <td><strong>${Number(p.amount_egp).toLocaleString()} ج.م</strong></td>
+          <td>${window.escHtml(p.reference_number || "—")} ${p.proof_url ? `<button class="btn btn-sm btn-outline" onclick="window.viewProof('${p.proof_url}')">عرض الإيصال</button>` : ""}</td>
+          <td><span class="status-pill">${p.status}</span></td>
+          <td style="display:flex;gap:6px;">
+            <button class="btn btn-sm btn-primary" onclick="window.verifyPay('${p.id}', 'paid')">تأكيد الدفع</button>
+            <button class="btn btn-sm btn-outline" style="color:#dc2626;" onclick="window.verifyPay('${p.id}', 'rejected')">رفض</button>
+          </td>
+        </tr>`).join("") || `<tr><td colspan="6">لا توجد مدفوعات.</td></tr>`;
+
+        document.getElementById("admin-returns-body").innerHTML = (rets || []).map((r) => `<tr>
+          <td><strong>${window.escHtml(r.orders?.order_number || "—")}</strong></td>
+          <td>${window.escHtml(r.reason)}</td>
+          <td>${r.refund_amount_egp} ج.م</td>
+          <td><span class="status-pill">${r.status}</span></td>
+          <td><button class="btn btn-sm btn-navy" onclick="window.updReturn('${r.id}', 'refunded')">اعتماد الاسترداد</button></td>
+        </tr>`).join("") || `<tr><td colspan="5">لا توجد طلبات مرتجع.</td></tr>`;
+      };
+      window.viewProof = async (path) => {
+        const { data } = await db.storage.from("payment-proofs").createSignedUrl(path, 120);
+        if (data?.signedUrl) window.open(data.signedUrl, "_blank");
+        else alert("تعذر فتح صورة الإيصال.");
+      };
+      window.verifyPay = async (id, decision) => {
+        const notes = decision === "rejected" ? prompt("سبب الرفض:") : "تمت المراجعة والتأكيد";
+        const { error } = await db.rpc("admin_verify_payment", { p_payment_id: id, p_decision: decision, p_notes: notes });
+        if (error) alert(error.message);
+        loadPays();
+      };
+      window.updReturn = async (id, status) => {
+        await db.from("return_requests").update({ status }).eq("id", id);
+        await db.rpc("log_admin_action", { p_action: "update_return", p_entity_type: "return_requests", p_entity_id: id, p_details: { status } });
+        loadPays();
+      };
+      loadPays();
+    }
+
+    // 17. ADMIN CONTENT & FAQS
+    if (document.getElementById("admin-content-page")) {
+      const loadFaqs = async () => {
+        const { data } = await db.from("faqs").select("*").order("sort_order");
+        document.getElementById("admin-faqs-list").innerHTML = (data || []).map((f) => `<div class="card" style="margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
+          <div><strong>${window.escHtml(f.question_ar)}</strong><div style="font-size:12px;color:#64748b;">${window.escHtml(f.answer_ar)}</div></div>
+          <button class="btn btn-sm" style="color:#dc2626;" onclick="window.delFaq('${f.id}')">حذف</button>
+        </div>`).join("");
+      };
+      window.delFaq = async (id) => { await db.from("faqs").delete().eq("id", id); loadFaqs(); };
+      document.getElementById("add-faq-form")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await db.from("faqs").insert({
+          question_ar: document.getElementById("fq-qar").value.trim(),
+          question_en: document.getElementById("fq-qen").value.trim(),
+          answer_ar: document.getElementById("fq-aar").value.trim(),
+          answer_en: document.getElementById("fq-aen").value.trim(),
+        });
+        e.target.reset();
+        loadFaqs();
+      });
+      loadFaqs();
+    }
+
+    // 18. ADMIN REPORTS & CSV EXPORT
+    if (document.getElementById("admin-reports-page")) {
+      const { data: orders } = await db.from("orders").select("*").order("created_at", { ascending: false });
+      const list = orders || [];
+      const paidTotal = list.filter((o) => o.payment_status === "paid").reduce((s, o) => s + Number(o.total_egp || 0), 0);
+      const pendingPay = list.filter((o) => o.payment_status === "pending_verification").length;
+      document.getElementById("reports-summary").innerHTML = `
+        <div class="kpi-card"><span>إجمالي الطلبات</span><strong>${list.length}</strong></div>
+        <div class="kpi-card"><span>المدفوعات المؤكدة</span><strong>${paidTotal.toLocaleString()} ج.م</strong></div>
+        <div class="kpi-card"><span>مدفوعات بانتظار المراجعة</span><strong style="color:#dc2626;">${pendingPay}</strong></div>
+      `;
+      document.getElementById("reports-orders-body").innerHTML = list.map((o) => `<tr>
+        <td><strong>${window.escHtml(o.order_number)}</strong></td>
+        <td>${new Date(o.created_at).toLocaleDateString("ar-EG")}</td>
+        <td>${window.escHtml(o.shipping_address?.full_name || "—")}</td>
+        <td>${o.status}</td>
+        <td>${o.payment_status || "unpaid"}</td>
+        <td>${o.total_egp} ج.م</td>
+      </tr>`).join("");
+      document.getElementById("export-orders-csv")?.addEventListener("click", () => {
+        const rows = [["OrderNumber", "Date", "Customer", "Status", "PaymentStatus", "TotalEGP"], ...list.map((o) => [o.order_number, o.created_at, o.shipping_address?.full_name || "", o.status, o.payment_status || "unpaid", o.total_egp])];
+        const csv = "\uFEFF" + rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+        a.download = `carak-orders-report.csv`;
+        a.click();
+      });
+    }
+
+    // 19. ADMIN AUDIT LOG
+    if (document.getElementById("admin-audit-page")) {
+      const { data } = await db.from("admin_audit_logs").select("*, profiles(full_name, email)").order("created_at", { ascending: false }).limit(100);
+      document.getElementById("admin-audit-body").innerHTML = (data || []).map((a) => `<tr>
+        <td>${new Date(a.created_at).toLocaleString("ar-EG")}</td>
+        <td>${window.escHtml(a.profiles?.full_name || a.profiles?.email || a.admin_id)}</td>
+        <td><strong>${window.escHtml(a.action)}</strong></td>
+        <td>${window.escHtml(a.entity_type)}</td>
+        <td style="font-size:11px;font-family:monospace;">${window.escHtml(JSON.stringify(a.details || {}))}</td>
+      </tr>`).join("") || `<tr><td colspan="5">لا توجد سجلات بعد.</td></tr>`;
+    }
+
+    // 20. ADMIN SUPPORT & COMPLAINTS
+    if (document.getElementById("admin-support-page")) {
+      const loadTickets = async () => {
+        const { data } = await db.from("support_tickets").select("*").order("created_at", { ascending: false });
+        document.getElementById("admin-support-list").innerHTML = (data || []).map((t) => `<div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <strong>${window.escHtml(t.ticket_number)} • ${window.escHtml(t.name)} (${window.escHtml(t.phone)})</strong>
+            <span class="status-pill">${t.status}</span>
+          </div>
+          <div style="font-size:13px;color:#475569;margin-bottom:8px;"><strong>${window.escHtml(t.subject)}:</strong> ${window.escHtml(t.message)}</div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <input id="tk-rep-${t.id}" class="form-control" style="flex:1;" value="${window.escHtml(t.admin_reply || "")}" placeholder="اكتب رد الإدارة للعميل...">
+            <button class="btn btn-sm btn-primary" onclick="window.replyTicket('${t.id}', '${t.user_id || ""}')">إرسال الرد</button>
+          </div>
+        </div>`).join("") || `<div class="card">لا توجد شكاوى أو تذاكر دعم حالياً.</div>`;
+      };
+      window.replyTicket = async (id, userId) => {
+        const reply = document.getElementById(`tk-rep-${id}`).value.trim();
+        if (!reply) return;
+        await db.from("support_tickets").update({ admin_reply: reply, status: "resolved", replied_by: ctx.user.id, replied_at: new Date().toISOString() }).eq("id", id);
+        if (userId) {
+          await db.from("notifications").insert({ user_id: userId, type: "info", title_ar: "رد على تذكرة الدعم", title_en: "Support Reply", body_ar: reply, body_en: reply, message: `رد الإدارة: ${reply}`, link_url: "account.html" });
+        }
+        await db.rpc("log_admin_action", { p_action: "reply_support_ticket", p_entity_type: "support_tickets", p_entity_id: id });
+        loadTickets();
+      };
+      loadTickets();
+    }
+
+    // 21. DATABASE EXPLORER (super_admin only)
+    if (document.getElementById("admin-database-page")) {
+      const { data: meta, error } = await db.rpc("admin_db_explorer");
+      const stEl = document.getElementById("db-conn-status");
+      if (error || !meta) {
+        stEl.className = "alert alert-error";
+        stEl.textContent = "تعذر تحميل بيانات القاعدة: " + (error?.message || "غير مصرح");
+      } else {
+        stEl.textContent = `متصل بـ Supabase (${window.CARAK_CONFIG.SUPABASE_PROJECT_ID}) ✓ — عرض البيانات الوصفية فقط (بدون أسرار أو PII)`;
+        document.getElementById("db-stats-grid").innerHTML = `
+          <div class="kpi-card"><span>الجداول</span><strong>${meta.tables.length}</strong></div>
+          <div class="kpi-card"><span>سياسات RLS</span><strong>${meta.policies.length}</strong></div>
+          <div class="kpi-card"><span>الدوال (Functions)</span><strong>${meta.functions.length}</strong></div>
+          <div class="kpi-card"><span>Storage Buckets</span><strong>${meta.buckets.length}</strong></div>
+        `;
+        document.getElementById("db-tables-list").innerHTML = meta.tables.map((t) => `
+          <details style="border:1px solid #e2e8f0;border-radius:10px;padding:10px;">
+            <summary style="cursor:pointer;font-weight:800;">📋 ${window.escHtml(t.table_name)} <span style="font-size:12px;color:#64748b;font-weight:400;">(~${Math.max(0, Number(t.approx_rows || 0))} سجل • ${(t.columns || []).length} عمود)</span></summary>
+            <div style="margin-top:8px;display:flex;gap:6px;flex-wrap:wrap;">
+              ${(t.columns || []).map((c) => `<span style="font-size:11px;background:#f1f5f9;padding:3px 8px;border-radius:6px;font-family:monospace;">${window.escHtml(c.column)}: ${window.escHtml(c.type)}</span>`).join("")}
+            </div>
+          </details>`).join("");
+        document.getElementById("db-policies-body").innerHTML = meta.policies.map((p) => `<tr><td>${window.escHtml(p.table)}</td><td>${window.escHtml(p.policy)}</td><td>${window.escHtml(p.cmd)}</td></tr>`).join("");
+        document.getElementById("db-funcs-triggers").innerHTML = `
+          <div><strong>Functions</strong><ul style="font-size:12px;font-family:monospace;">${meta.functions.map((f) => `<li>${window.escHtml(f.name)} ${f.secdef ? "(SECURITY DEFINER)" : ""}</li>`).join("")}</ul></div>
+          <div><strong>Triggers</strong><ul style="font-size:12px;font-family:monospace;">${meta.triggers.map((tr) => `<li>${window.escHtml(tr.trigger)} ON ${window.escHtml(tr.table)} (${window.escHtml(tr.event)})</li>`).join("")}</ul></div>`;
+        document.getElementById("db-buckets-list").innerHTML = meta.buckets.map((b) => `<span class="status-pill" style="background:${b.public ? "#059669" : "#0b172a"};">${window.escHtml(b.name)} (${b.public ? "Public" : "Private"})</span>`).join("");
+        document.getElementById("export-db-csv")?.addEventListener("click", () => {
+          const rows = [["Table", "ApproxRows", "ColumnsCount"], ...meta.tables.map((t) => [t.table_name, Math.max(0, Number(t.approx_rows || 0)), (t.columns || []).length])];
+          const csv = "\uFEFF" + rows.map((r) => r.join(",")).join("\n");
+          const a = document.createElement("a");
+          a.href = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8;" }));
+          a.download = "carak-database-schema.csv";
+          a.click();
+        });
+      }
+    }
+
+    // 22. ADVERTISEMENT MANAGER
+    if (document.getElementById("admin-ads-page")) {
+      const loadAds = async () => {
+        const { data } = await db.from("advertisements").select("*").order("sort_order");
+        document.getElementById("admin-ads-list").innerHTML = (data || []).map((a) => `
+          <div class="card">
+            <img src="${window.escHtml(a.image_url)}" style="width:100%;height:130px;object-fit:cover;border-radius:10px;">
+            <div style="margin-top:10px;">
+              <strong>${window.escHtml(a.title_ar)}</strong> <span class="status-pill">${a.placement}</span>
+              <div style="font-size:12px;color:#64748b;margin:4px 0;">مشاهدات: ${a.views_count} • نقرات: ${a.clicks_count}</div>
+              <div style="display:flex;gap:8px;margin-top:8px;">
+                <button class="btn btn-sm btn-outline" onclick="window.toggleAd('${a.id}', ${a.is_active})">${a.is_active ? "إيقاف" : "تشغيل"}</button>
+                <button class="btn btn-sm" style="color:#dc2626;" onclick="window.delAd('${a.id}')">حذف</button>
+              </div>
+            </div>
+          </div>`).join("") || `<div class="card">لا توجد إعلانات بعد.</div>`;
+      };
+      window.toggleAd = async (id, cur) => { await db.from("advertisements").update({ is_active: !cur }).eq("id", id); loadAds(); };
+      window.delAd = async (id) => { await db.from("advertisements").delete().eq("id", id); loadAds(); };
+      document.getElementById("add-ad-form")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        let url = "https://images.unsplash.com/photo-1486262715619-67b85e0b08d3?auto=format&fit=crop&w=1200&q=80";
+        const file = document.getElementById("ad-file").files?.[0];
+        if (file) {
+          const path = `ad-${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+          const { error } = await db.storage.from("banners").upload(path, file);
+          if (!error) url = db.storage.from("banners").getPublicUrl(path).data.publicUrl;
+        }
+        await db.from("advertisements").insert({
+          title_ar: document.getElementById("ad-title").value.trim(),
+          description_ar: document.getElementById("ad-desc").value.trim(),
+          link_url: document.getElementById("ad-link").value.trim() || "products.html",
+          placement: document.getElementById("ad-place").value,
+          sort_order: Number(document.getElementById("ad-order").value || 1),
+          start_at: document.getElementById("ad-start").value || new Date().toISOString(),
+          end_at: document.getElementById("ad-end").value || null,
+          image_url: url,
+          created_by: ctx.user.id,
+        });
+        e.target.reset();
+        loadAds();
+      });
+      loadAds();
+
+      const loadTicker = async () => {
+        const { data } = await db.from("announcement_messages").select("*").order("sort_order");
+        const el = document.getElementById("admin-ticker-list");
+        if (!el) return;
+        el.innerHTML = (data || []).map((m) => `<div style="display:flex;justify-content:space-between;align-items:center;border:1px solid #e2e8f0;border-radius:8px;padding:8px 12px;">
+          <span>${window.escHtml(m.message_ar)} <small style="color:#64748b;">(${window.escHtml(m.link_url || "")})</small></span>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-sm btn-outline" onclick="window.toggleTicker('${m.id}', ${m.is_active})">${m.is_active ? "نشط" : "متوقف"}</button>
+            <button class="btn btn-sm" style="color:#dc2626;" onclick="window.delTicker('${m.id}')">حذف</button>
+          </div>
+        </div>`).join("");
+      };
+      window.toggleTicker = async (id, cur) => { await db.from("announcement_messages").update({ is_active: !cur }).eq("id", id); loadTicker(); };
+      window.delTicker = async (id) => { await db.from("announcement_messages").delete().eq("id", id); loadTicker(); };
+      document.getElementById("add-ticker-form")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        await db.from("announcement_messages").insert({ message_ar: document.getElementById("tk-ar").value.trim(), link_url: document.getElementById("tk-link").value.trim() || "products.html" });
+        e.target.reset();
+        loadTicker();
+      });
+      loadTicker();
+    }
+
+    // 23. ADMIN SUBSCRIPTIONS & PLANS
+    if (document.getElementById("admin-subscriptions-page")) {
+      const loadSubs = async () => {
+        const [{ data: plans }, { data: subs }] = await Promise.all([
+          db.from("subscription_plans").select("*").order("sort_order"),
+          db.from("partner_subscriptions").select("*, provider_profiles(business_name), subscription_plans(name_ar)").order("created_at", { ascending: false }),
+        ]);
+        document.getElementById("admin-plans-list").innerHTML = (plans || []).map((pl) => `
+          <div style="border:1px solid #e2e8f0;border-radius:10px;padding:12px;">
+            <strong>${window.escHtml(pl.name_ar)}</strong>
+            <div style="display:flex;gap:6px;margin-top:8px;">
+              <input id="pl-price-${pl.id}" type="number" class="form-control" value="${pl.price_egp}">
+              <button class="btn btn-sm btn-navy" onclick="window.savePlanPrice('${pl.id}')">حفظ السعر</button>
+            </div>
+          </div>`).join("");
+        document.getElementById("admin-subs-body").innerHTML = (subs || []).map((s) => `<tr>
+          <td><strong>${window.escHtml(s.provider_profiles?.business_name || "—")}</strong></td>
+          <td>${window.escHtml(s.subscription_plans?.name_ar || "—")}</td>
+          <td>${s.amount_egp} ج.م</td>
+          <td>${window.escHtml(s.payment_reference || "—")} ${s.proof_url ? `<button class="btn btn-sm btn-outline" onclick="window.viewSubProof('${s.proof_url}')">الإيصال</button>` : ""}</td>
+          <td><span class="status-pill">${s.status}</span></td>
+          <td style="display:flex;gap:6px;">
+            <button class="btn btn-sm btn-primary" onclick="window.verifySub('${s.id}', 'active')">تفعيل</button>
+            <button class="btn btn-sm btn-outline" style="color:#dc2626;" onclick="window.verifySub('${s.id}', 'rejected')">رفض</button>
+          </td>
+        </tr>`).join("") || `<tr><td colspan="6">لا توجد طلبات اشتراك.</td></tr>`;
+      };
+      window.savePlanPrice = async (id) => {
+        await db.from("subscription_plans").update({ price_egp: Number(document.getElementById(`pl-price-${id}`).value) }).eq("id", id);
+        alert("تم تحديث سعر الباقة ✓");
+      };
+      window.viewSubProof = async (path) => {
+        const { data } = await db.storage.from("payment-proofs").createSignedUrl(path, 120);
+        if (data?.signedUrl) window.open(data.signedUrl, "_blank");
+      };
+      window.verifySub = async (id, decision) => {
+        const notes = decision === "rejected" ? prompt("سبب الرفض:") : "تم التفعيل";
+        const { error } = await db.rpc("admin_verify_subscription", { p_sub_id: id, p_decision: decision, p_notes: notes });
+        if (error) alert(error.message);
+        loadSubs();
+      };
+      loadSubs();
     }
   });
 })();

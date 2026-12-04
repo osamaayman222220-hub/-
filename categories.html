@@ -9,23 +9,15 @@
 </head>
 <body>
   <header id="site-header"></header>
-  <main class="container section category-page">
-    <div class="category-page-heading">
-      <h1 class="section-title">قطع الغيار</h1>
-      <p>اختر نوع القطعة التي تبحث عنها.</p>
-    </div>
-    <details class="category-accordion" open>
-      <summary class="category-accordion-trigger">
-        <span class="category-main-icon">🧰</span>
-        <span class="category-trigger-copy"><strong>كل الأقسام</strong><small>اضغط لعرض الأقسام أو إخفائها</small></span>
-        <span class="category-trigger-action">الأقسام <b>⌄</b></span>
-      </summary>
-      <div class="category-accordion-content">
-        <div id="all-categories-grid" class="categories-grid"></div>
-      </div>
-    </details>
+
+  <main class="container section">
+    <div id="ad-slot-categories"></div>
+    <h1 class="section-title" style="margin-bottom:24px;">أقسام قطع الغيار</h1>
+    <div id="all-categories-grid" class="categories-grid"></div>
   </main>
+
   <footer id="site-footer"></footer>
+
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/supabase.js"></script>

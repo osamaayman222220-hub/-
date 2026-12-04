@@ -50,11 +50,32 @@
     govSel.addEventListener("change", updateTotals);
     updateTotals();
 
-    // Payment method reference toggle
+    // Payment method reference toggle + target details from site_settings (NEVER use hardcoded fallback wallets)
+    const vcNum = settings?.vodafone_cash_number || "";
+    const ipAddr = settings?.instapay_address || "";
+    const benef = settings?.payment_beneficiary_name || "";
+    const instr = settings?.payment_instructions || "";
     document.querySelectorAll('input[name="payment_method"]').forEach((r) => {
       r.addEventListener("change", () => {
         const refBox = document.getElementById("co-ref-box");
-        refBox.style.display = r.value === "vodafone_cash" || r.value === "instapay" ? "block" : "none";
+        const targetEl = document.getElementById("co-transfer-target");
+        if (r.value === "vodafone_cash") {
+          refBox.style.display = "block";
+          if (targetEl) {
+            targetEl.innerHTML = vcNum
+              ? `رقم التحويل فودافون كاش: <span dir="ltr">${window.escHtml(vcNum)}</span>${benef ? ` • المستفيد: ${window.escHtml(benef)}` : ""}${instr ? `<div style="font-weight:400;font-size:12px;margin-top:4px;">${window.escHtml(instr)}</div>` : ""}`
+              : `<span style="color:#dc2626;">لم تقم الإدارة بإدخال رقم Vodafone Cash في الإعدادات بعد. يرجى اختيار الدفع عند الاستلام.</span>`;
+          }
+        } else if (r.value === "instapay") {
+          refBox.style.display = "block";
+          if (targetEl) {
+            targetEl.innerHTML = ipAddr
+              ? `عنوان التحويل InstaPay: <span dir="ltr">${window.escHtml(ipAddr)}</span>${benef ? ` • المستفيد: ${window.escHtml(benef)}` : ""}${instr ? `<div style="font-weight:400;font-size:12px;margin-top:4px;">${window.escHtml(instr)}</div>` : ""}`
+              : `<span style="color:#dc2626;">لم تقم الإدارة بإدخال عنوان InstaPay في الإعدادات بعد. يرجى اختيار الدفع عند الاستلام.</span>`;
+          }
+        } else {
+          refBox.style.display = "none";
+        }
       });
     });
 
@@ -81,19 +102,52 @@
     });
 
     // Submit Order via PostgreSQL RPC create_secure_order
+    let isSubmittingOrder = false;
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (isSubmittingOrder) return;
+      isSubmittingOrder = true;
+      const submitBtn = form.querySelector('button[type="submit"]');
+      if (submitBtn) submitBtn.disabled = true;
       const errBox = document.getElementById("co-error");
       errBox.style.display = "none";
 
+      const resetSubmit = () => {
+        isSubmittingOrder = false;
+        if (submitBtn) submitBtn.disabled = false;
+      };
+
       const paymentMethod = document.querySelector('input[name="payment_method"]:checked')?.value || "cod";
       const paymentRef = document.getElementById("co-payment-ref").value.trim();
-      if ((paymentMethod === "vodafone_cash" || paymentMethod === "instapay") && !paymentRef) {
-        errBox.textContent = "يرجى إدخال رقم العملية المرجعي للتحويل.";
+      const proofFile = document.getElementById("co-proof-file")?.files?.[0];
+
+      if ((paymentMethod === "vodafone_cash" || paymentMethod === "instapay") && !paymentRef && !proofFile) {
+        errBox.textContent = "يرجى إدخال رقم العملية المرجعي أو رفع صورة إثبات التحويل.";
         errBox.style.display = "block";
+        resetSubmit();
         return;
       }
 
+      let proofUrl = null;
+      if (proofFile) {
+        if (!["image/png", "image/jpeg", "image/webp"].includes(proofFile.type) || proofFile.size > 5 * 1024 * 1024) {
+          errBox.textContent = "صيغة الصورة يجب أن تكون PNG/JPG/WEBP وبحد أقصى 5 ميجابايت.";
+          errBox.style.display = "block";
+          resetSubmit();
+          return;
+        }
+        const path = `${user.id}/${Date.now()}-${proofFile.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+        const { error: upErr } = await db.storage.from("payment-proofs").upload(path, proofFile);
+        if (upErr) {
+          errBox.textContent = "تعذر رفع صورة التحويل: " + upErr.message;
+          errBox.style.display = "block";
+          resetSubmit();
+          return;
+        }
+        proofUrl = path;
+      }
+
+      const activeCar = window.carakLayout.getActiveCar();
       const itemsPayload = cart.map((c) => ({ product_id: c.product_id, quantity: c.quantity }));
       const { error } = await db.rpc("create_secure_order", {
         p_user_id: user.id,
@@ -108,11 +162,14 @@
         p_payment_method: paymentMethod,
         p_payment_reference: paymentRef || null,
         p_coupon_code: appliedCoupon || null,
+        p_payment_proof_url: proofUrl,
+        p_vehicle_id: activeCar?.db_id || null,
       });
 
       if (error) {
         errBox.textContent = error.message;
         errBox.style.display = "block";
+        resetSubmit();
         return;
       }
 
