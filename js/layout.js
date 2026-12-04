@@ -232,6 +232,7 @@
               <a href="${prefix}categories.html">${tr.categories}</a>
               <a href="${prefix}products.html?deals=true" style="color:#fbbf24;">${tr.offers}</a>
               <a href="${prefix}services.html">${tr.services}</a>
+              <a href="${prefix}emergency.html" style="color:#fca5a5;font-weight:800;">🚨 ${locale === "ar" ? "طوارئ الطريق" : "Roadside Help"}</a>
               <a href="${prefix}orders.html">${tr.orders}</a>
               <a href="${prefix}contact.html">${tr.contact}</a>
               ${user ? `<a href="${prefix}favorites.html">${locale === "ar" ? "المفضلة" : "Wishlist"}</a>` : ""}
