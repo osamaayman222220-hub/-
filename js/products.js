@@ -428,7 +428,7 @@
             <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:13px;">
               <div class="card" style="padding:10px;"><strong>الشركة المصنعة:</strong> ${window.escHtml(p.brands?.name || "OEM")}</div>
               <div class="card" style="padding:10px;"><strong>بلد المنشأ:</strong> ${window.escHtml(p.origin_country || "—")}</div>
-              <div class="card" style="padding:10px;"><strong>الضمان:</strong> ${window.escHtml(p.warranty_ar || "6 أشهر")}</div>
+              <div class="card" style="padding:10px;"><strong>الضمان:</strong> ${window.escHtml(p.warranty_ar || "حسب بيانات البائع")}</div>
               <div class="card" style="padding:10px;"><strong>التوفر:</strong> ${out ? tr.outOfStock : `${tr.inStock} (${p.stock_qty})`}</div>
             </div>
             <button type="button" class="btn btn-primary" ${out ? "disabled" : ""} onclick='window.addProductToCart(${JSON.stringify({
