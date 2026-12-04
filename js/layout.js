@@ -141,15 +141,6 @@
 
   function setLocalCart(items) {
     localStorage.setItem("carak_cart", JSON.stringify(items));
-    if (!document.getElementById("carak-emergency-shortcut")) {
-      const emergency = document.createElement("a");
-      emergency.id = "carak-emergency-shortcut";
-      emergency.href = prefix + "emergency.html";
-      emergency.className = "carak-emergency-shortcut";
-      emergency.setAttribute("aria-label", locale === "ar" ? "اطلب مساعدة طوارئ الطريق" : "Request roadside emergency help");
-      emergency.innerHTML = '<span aria-hidden="true">🚨</span><span>' + (locale === "ar" ? "طوارئ الطريق" : "Roadside Help") + '</span>';
-      document.body.appendChild(emergency);
-    }
     updateHeaderBadges();
     translateSubtree(document.body);
     if (!window.__carakTranslationObserver) {
@@ -373,6 +364,15 @@
       }
     }
 
+    if (!document.getElementById("carak-emergency-shortcut")) {
+      const emergency = document.createElement("a");
+      emergency.id = "carak-emergency-shortcut";
+      emergency.href = prefix + "emergency.html";
+      emergency.className = "carak-emergency-shortcut";
+      emergency.setAttribute("aria-label", locale === "ar" ? "اطلب مساعدة طوارئ الطريق" : "Request roadside emergency help");
+      emergency.innerHTML = '<span aria-hidden="true">🚨</span><span>' + (locale === "ar" ? "طوارئ الطريق" : "Roadside Help") + '</span>';
+      document.body.appendChild(emergency);
+    }
     updateHeaderBadges();
   }
 
