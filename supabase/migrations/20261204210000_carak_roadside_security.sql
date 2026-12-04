@@ -1,5 +1,8 @@
 -- CARAK roadside request security hardening.
 -- Admins can review and update requests; customers retain their existing owner-scoped insert/read policies.
+drop policy if exists "roadside_admin_select" on public.roadside_requests;
+drop policy if exists "roadside_admin_update" on public.roadside_requests;
+
 create policy "roadside_admin_select" on public.roadside_requests
 for select to authenticated
 using (exists (
