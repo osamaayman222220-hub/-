@@ -57,9 +57,9 @@
   "الأول في مصر لقطع الغيار": "Your destination for spare parts",
   "قطعة غيار": "Spare parts",
   "ماركة سيارة": "Car makes",
-  "عميل راضٍ": "Satisfied customers",
-  "محافظة شحن": "Delivery governorates",
-  "قطع غيار أصلية 100%": "Genuine spare parts",
+  
+  
+  
   "ضمان حقيقي واستبدال": "Warranty and replacement",
   "شحن سريع لكل مصر": "Fast delivery across Egypt",
   "تركيب احترافي": "Professional installation",
@@ -72,7 +72,7 @@
   "دقيقة": "Minutes",
   "ثانية": "Seconds",
   "⭐ الأكثر مبيعاً": "⭐ Best sellers",
-  "القطع التي يثق بها آلاف العملاء": "Parts trusted by our customers",
+  "منتجات مختارة لسيارتك": "Selected products for your car",
   "✨ أحدث قطع الغيار": "✨ New arrivals",
   "وصل حديثاً إلى مستودعاتنا": "Recently added",
   "🏆 القطع المميزة": "🏆 Featured parts",
@@ -184,8 +184,8 @@
 
     const user = await window.getCurrentUser();
     const settings = await window.getSiteSettings();
-    const phone = settings?.phone || "+20 100 000 0000";
-    const email = settings?.email || "support@carak.eg";
+    const phone = settings?.phone || "";
+    const email = settings?.email || "";
     const address = locale === "ar" ? (settings?.address_ar || "القاهرة، مصر") : (settings?.address_en || "Cairo, Egypt");
     const policy =
       locale === "ar"
@@ -198,7 +198,7 @@
       headerEl.innerHTML = `
         <div class="top-bar">
           <div class="container top-bar-inner">
-            <div><span dir="ltr">${window.escHtml(phone)}</span> • ${locale === "ar" ? "شحن لجميع محافظات مصر" : "Delivery across Egypt"}</div>
+            <div>${phone ? `<span dir="ltr">${window.escHtml(phone)}</span> • ` : ""}${locale === "ar" ? "منصة كارك لقطع غيار وخدمات السيارات" : "CARAK auto parts and services platform"}</div>
             <div class="top-bar-actions">
               <a href="${prefix}account.html#cars" class="my-car-pill">🚗 <span id="header-car-label">${tr.selectCar}</span></a>
               <button type="button" id="toggle-lang-btn" class="lang-btn">${locale === "ar" ? "EN" : "عربي"}</button>
@@ -263,7 +263,7 @@
       footerEl.innerHTML = `
         <div class="footer-trust">
           <div class="container footer-trust-grid">
-            <div><strong>🛡️ ${locale === "ar" ? "قطع غيار أصلية ومضمونة" : "100% Genuine Parts"}</strong><div style="font-size:12px;color:#94a3b8;">${locale === "ar" ? "ضمان حقيقي واستبدال خلال 14 يوم" : "14-day return policy"}</div></div>
+            <div><strong>🛡️ ${locale === "ar" ? "تفاصيل المنتج والضمان" : "Product and warranty details"}</strong><div style="font-size:12px;color:#94a3b8;">${locale === "ar" ? "راجع بيانات كل منتج قبل الطلب" : "Check each product details before ordering"}</div></div>
             <div><strong>🚚 ${locale === "ar" ? "شحن سريع لجميع المحافظات" : "Nationwide Delivery"}</strong><div style="font-size:12px;color:#94a3b8;">${locale === "ar" ? "القاهرة، الجيزة، الإسكندرية وكافة المحافظات" : "All Egypt Governorates"}</div></div>
             <div><strong>💳 ${locale === "ar" ? "طرق دفع مرنة" : "Flexible Payments"}</strong><div style="font-size:12px;color:#94a3b8;">${locale === "ar" ? "عند الاستلام • Vodafone Cash • InstaPay" : "COD • Vodafone Cash • InstaPay"}</div></div>
           </div>
