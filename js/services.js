@@ -10,7 +10,14 @@
     const db = window.carakDb;
     const locale = window.carakLayout.getLocale();
     const tr = window.CARAK_I18N[locale];
-    if (!db) return;
+    const catalogTitle = document.querySelector(".service-catalog-copy strong");
+    const catalogHint = document.querySelector(".service-catalog-copy small");
+    if (catalogTitle) catalogTitle.textContent = locale === "ar" ? "كل خدمات السيارات" : "All Car Services";
+    if (catalogHint) catalogHint.textContent = locale === "ar" ? "اضغط لعرض خدمات الصيانة والحجز" : "Tap to view maintenance and booking services";
+    if (!db) {
+      grid.innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center;padding:24px;">' + (locale === "ar" ? "تعذر تحميل الخدمات حاليًا. حاول تحديث الصفحة." : "Services could not be loaded. Please refresh.") + '</div>';
+      return;
+    }
 
     const { data: services } = await db.from("services").select("*").eq("is_active", true);
     const list = services || [];
