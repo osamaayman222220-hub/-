@@ -334,8 +334,11 @@
         const activeCar = window.carakLayout.getActiveCar();
 
         const filtered = allProducts.filter((p) => {
-          if (q && !p.name_ar.toLowerCase().includes(q) && !p.name_en.toLowerCase().includes(q) && !p.part_number.toLowerCase().includes(q)) return false;
-          if (part && !p.part_number.toLowerCase().includes(part)) return false;
+          const nameAr = String(p.name_ar || "").toLowerCase();
+          const nameEn = String(p.name_en || "").toLowerCase();
+          const partNumber = String(p.part_number || "").toLowerCase();
+          if (q && !nameAr.includes(q) && !nameEn.includes(q) && !partNumber.includes(q)) return false;
+          if (part && !partNumber.includes(part)) return false;
           if (cat && p.categories?.slug !== cat) return false;
           if (br && p.brand_id !== br) return false;
           if (cond && p.condition !== cond) return false;
@@ -355,7 +358,11 @@
         document.getElementById("shop-count").textContent = `عرض ${filtered.length} قطعة غيار`;
         shopGrid.innerHTML = filtered.length
           ? filtered.map((p) => renderProductCard(p, locale)).join("")
-          : `<div class="card" style="grid-column:1/-1;text-align:center;">لا توجد قطع غيار مطابقة لبحثك.</div>`;
+          : `<div class="card" style="grid-column:1/-1;text-align:center;padding:28px;">
+              <strong>${deals ? (locale === "ar" ? "لا توجد عروض متاحة حاليًا" : "No active offers right now") : (locale === "ar" ? "لا توجد قطع غيار مطابقة لبحثك" : "No matching spare parts found")}</strong>
+              <p style="margin:8px 0 0;color:#64748b;">${deals ? (locale === "ar" ? "تابعنا، سنضيف عروضًا جديدة قريبًا." : "Check back soon for new deals.") : (locale === "ar" ? "جرّب تغيير كلمات البحث أو الفلاتر." : "Try changing your search or filters.")}</p>
+              ${deals ? `<a class="btn btn-primary" style="margin-top:14px;" href="products.html">${locale === "ar" ? "عرض كل المنتجات" : "View all products"}</a>` : ""}
+            </div>`;
       };
 
       cbSel?.addEventListener("change", () => {
