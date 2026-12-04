@@ -8,6 +8,7 @@
     { mod: "products", href: "products.html", label: "📦 إدارة المنتجات" },
     { mod: "categories", href: "categories.html", label: "🗂️ إدارة الأقسام" },
     { mod: "services", href: "services.html", label: "🔧 الخدمات والحجوزات" },
+    { mod: "services", href: "roadside.html", label: "🚨 طلبات طوارئ الطريق" },
     { mod: "orders", href: "orders.html", label: "🛍️ إدارة الطلبات" },
     { mod: "inventory", href: "inventory.html", label: "📉 إدارة المخزون" },
     { mod: "customers", href: "customers.html", label: "👥 إدارة العملاء" },
@@ -666,6 +667,29 @@
           .eq("id", 1);
         alert("تم حفظ إعدادات الموقع ✓");
       });
+    }
+
+    // ROAD-SIDE EMERGENCY REQUESTS
+    if (document.getElementById("admin-roadside-page")) {
+      const statusLabels = { pending: "قيد المراجعة", accepted: "تم القبول", on_the_way: "في الطريق", in_progress: "جاري التنفيذ", completed: "مكتمل", cancelled: "ملغي" };
+      const loadRoadside = async () => {
+        const box = document.getElementById("roadside-admin-body");
+        box.innerHTML = '<tr><td colspan="7">جاري تحميل الطلبات...</td></tr>';
+        const { data, error } = await db.from("roadside_requests").select("id,customer_id,service_type,location_text,description,status,quoted_price,created_at").order("created_at", { ascending: false }).limit(200);
+        if (error) { box.innerHTML = '<tr><td colspan="7">تعذر تحميل الطلبات: ' + window.escHtml(error.message) + '</td></tr>'; return; }
+        if (!data?.length) { box.innerHTML = '<tr><td colspan="7">لا توجد طلبات طوارئ حالياً.</td></tr>'; return; }
+        box.innerHTML = data.map(r => '<tr><td>' + window.escHtml(r.id.slice(0,8)) + '</td><td>' + window.escHtml(r.service_type) + '</td><td>' + window.escHtml(r.location_text) + '</td><td>' + window.escHtml(r.description || '—') + '</td><td><select id="rs-' + r.id + '" class="form-control">' + Object.entries(statusLabels).map(([v,l]) => '<option value="' + v + '"' + (r.status===v?' selected':'') + '>' + l + '</option>').join('') + '</select></td><td><input id="rp-' + r.id + '" class="form-control" type="number" min="0" step="0.01" placeholder="السعر" value="' + (r.quoted_price ?? '') + '"></td><td><button class="btn btn-primary btn-sm" onclick="window.saveRoadside(\'' + r.id + '\')">حفظ</button></td></tr>').join("");
+      };
+      window.saveRoadside = async (id) => {
+        const status = document.getElementById("rs-" + id).value;
+        const priceText = document.getElementById("rp-" + id).value.trim();
+        const price = priceText === "" ? null : Number(priceText);
+        if (price !== null && (!Number.isFinite(price) || price < 0)) { alert("أدخل سعراً صحيحاً."); return; }
+        const { error } = await db.from("roadside_requests").update({ status, quoted_price: price, updated_at: new Date().toISOString() }).eq("id", id);
+        if (error) { alert("تعذر حفظ التحديث: " + error.message); return; }
+        alert("تم تحديث الطلب."); loadRoadside();
+      };
+      loadRoadside();
     }
 
     // 12. ADMIN EMPLOYEES (RBAC)

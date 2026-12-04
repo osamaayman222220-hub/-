@@ -31,6 +31,7 @@
   "خدمات السيارات": "Car Services",
   "طلباتي": "My Orders",
   "اتصل بنا": "Contact Us",
+  "طوارئ الطريق": "Roadside Emergency",
   "لوحة الإدارة": "Admin Panel",
   "اختر سيارتك": "Choose your car",
   "سيارتي": "My Car",
@@ -186,6 +187,9 @@
     const settings = await window.getSiteSettings();
     const phone = settings?.phone || "+20 100 000 0000";
     const email = settings?.email || "support@carak.eg";
+    const whatsappNumber = String(settings?.whatsapp || "").replace(/[^0-9]/g, "");
+    const whatsappIsPlaceholder = !whatsappNumber || whatsappNumber === "201000000000";
+    const whatsappUrl = whatsappIsPlaceholder ? "" : "https://wa.me/" + whatsappNumber;
     const address = locale === "ar" ? (settings?.address_ar || "القاهرة، مصر") : (settings?.address_en || "Cairo, Egypt");
     const policy =
       locale === "ar"
@@ -232,6 +236,7 @@
               <a href="${prefix}categories.html">${tr.categories}</a>
               <a href="${prefix}products.html?deals=true" style="color:#fbbf24;">${tr.offers}</a>
               <a href="${prefix}services.html">${tr.services}</a>
+              <a href="${prefix}emergency.html" class="nav-emergency" aria-label="${locale === "ar" ? "طوارئ الطريق" : "Roadside emergency"}">🚨 ${locale === "ar" ? "طوارئ الطريق" : "Roadside Help"}</a>
               <a href="${prefix}orders.html">${tr.orders}</a>
               <a href="${prefix}contact.html">${tr.contact}</a>
               ${user ? `<a href="${prefix}favorites.html">${locale === "ar" ? "المفضلة" : "Wishlist"}</a>` : ""}
@@ -247,8 +252,14 @@
       });
 
       document.getElementById("mobile-menu-btn")?.addEventListener("click", () => {
-        document.getElementById("main-nav")?.classList.toggle("open");
+        const nav = document.getElementById("main-nav");
+        const opened = nav?.classList.toggle("open");
+        document.getElementById("mobile-menu-btn")?.setAttribute("aria-expanded", String(Boolean(opened)));
       });
+      document.querySelectorAll("#main-nav a").forEach(link => link.addEventListener("click", () => {
+        document.getElementById("main-nav")?.classList.remove("open");
+        document.getElementById("mobile-menu-btn")?.setAttribute("aria-expanded", "false");
+      }));
 
       document.getElementById("header-search-form")?.addEventListener("submit", (e) => {
         e.preventDefault();
@@ -331,13 +342,46 @@
         toggle.setAttribute("aria-expanded", String(opening));
         widget.classList.toggle("is-open", opening);
       });
+      const socialLinks = {
+        whatsapp: whatsappUrl,
+        facebook: settings?.facebook_url || "",
+        instagram: settings?.instagram_url || ""
+      };
       widget.querySelectorAll("[data-contact-placeholder]").forEach(link => {
-        link.addEventListener("click", event => event.preventDefault());
+        const target = socialLinks[link.dataset.contactPlaceholder];
+        if (target) {
+          link.href = target;
+          link.target = "_blank";
+          link.rel = "noopener noreferrer";
+        } else {
+          link.hidden = true;
+          link.setAttribute("aria-hidden", "true");
+        }
       });
+      if (!whatsappUrl && !settings?.facebook_url && !settings?.instagram_url) {
+        links.hidden = true;
+        toggle.disabled = true;
+      }
     }
 
+    if (!document.getElementById("carak-emergency-shortcut")) {
+      const emergency = document.createElement("a");
+      emergency.id = "carak-emergency-shortcut";
+      emergency.href = prefix + "emergency.html";
+      emergency.className = "carak-emergency-shortcut";
+      emergency.setAttribute("aria-label", locale === "ar" ? "اطلب مساعدة طوارئ الطريق" : "Request roadside emergency help");
+      emergency.innerHTML = '<span aria-hidden="true">🚨</span><span>' + (locale === "ar" ? "طوارئ الطريق" : "Roadside Help") + '</span>';
+      document.body.appendChild(emergency);
+    }
     updateHeaderBadges();
   }
+
+
+.nav-emergency{color:#fecaca!important;font-weight:900!important;background:rgba(220,38,38,.13);padding:8px 12px;border-radius:10px}
+.nav-emergency:hover{background:#dc2626;color:#fff!important}
+.carak-emergency-shortcut{position:fixed;z-index:9998;left:22px;bottom:22px;display:flex;align-items:center;gap:9px;padding:13px 18px;border-radius:999px;background:#dc2626;color:#fff!important;font-weight:900;text-decoration:none!important;box-shadow:0 8px 24px rgba(127,29,29,.3);border:2px solid rgba(255,255,255,.9)}
+.carak-emergency-shortcut:hover{background:#b91c1c;transform:translateY(-2px)}
+@media(max-width:600px){.carak-emergency-shortcut{left:12px;bottom:14px;padding:11px 14px;font-size:13px}.nav-emergency{display:inline-flex!important}}
 
   window.carakLayout = {
     getLocale,

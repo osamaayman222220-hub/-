@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>طوارئ الطريق | CARAK</title>
+<link rel="stylesheet" href="css/style.css"><link rel="stylesheet" href="css/responsive.css">
+<style>
+.emergency-wrap{max-width:900px;margin:36px auto;padding:0 16px}.emergency-hero{background:#0b172a;color:#fff;padding:28px;border-radius:18px;margin-bottom:22px}.emergency-hero h1{margin:0 0 8px}.emergency-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.emergency-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:22px;box-shadow:0 8px 24px rgba(11,23,42,.06)}.emergency-card h2{margin-top:0}.emergency-field{display:flex;flex-direction:column;gap:6px;margin-bottom:12px}.emergency-field label{font-weight:700;font-size:13px}.emergency-field input,.emergency-field select,.emergency-field textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit}.emergency-note{background:#fff7ed;color:#9a3412;padding:12px;border-radius:10px;font-size:13px;margin:12px 0}.emergency-list{display:grid;gap:10px}.emergency-item{border:1px solid #e2e8f0;border-radius:12px;padding:14px}.emergency-muted{color:#64748b;font-size:13px}@media(max-width:650px){.emergency-grid{grid-template-columns:1fr}.emergency-hero{padding:20px}}
+</style>
+</head>
+<body><header id="site-header"></header>
+<main class="emergency-wrap">
+<section class="emergency-hero"><h1>🚨 محتاج مساعدة على الطريق؟</h1><p>ابعت طلب المساعدة لفريق كارك، وحدد مكانك ونوع العطل. هتقدر تتابع حالة الطلب من هنا.</p></section>
+<div class="emergency-grid">
+<section class="emergency-card">
+<h2>طلب مساعدة طارئة</h2>
+<form id="emergency-form">
+<div class="emergency-field"><label for="em-type">نوع المساعدة</label><select id="em-type" required><option value="">اختر الخدمة</option><option value="towing">ونش / سطحة</option><option value="mechanic">ميكانيكي طوارئ</option><option value="tire_change">تغيير إطار</option><option value="battery_jump">اشتراك / بطارية</option><option value="fuel_delivery">توصيل وقود</option><option value="other">مساعدة أخرى</option></select></div>
+<div class="emergency-field"><label for="em-location">مكانك بالتفصيل</label><input id="em-location" maxlength="500" required placeholder="المحافظة، المدينة، الشارع، أقرب علامة مميزة"></div>
+<div class="emergency-field"><label>موقع GPS (اختياري)</label><button class="btn btn-outline" type="button" id="em-locate">📍 تحديد موقعي الحالي</button><small id="em-gps-state" class="emergency-muted">تقدر تبعت الطلب بعنوان يدوي لو مش حابب تشارك موقعك.</small></div>
+<div class="emergency-field"><label for="em-description">وصف المشكلة</label><textarea id="em-description" rows="3" maxlength="1500" placeholder="اشرح المشكلة وأي تفاصيل تساعدنا"></textarea></div>
+<div class="emergency-note">إرسال الطلب لا يعني تأكيد وجود فني متاح فوراً أو تحديد السعر. فريق كارك هيراجع الطلب ويتواصل معاك لتأكيد التوفر والتكلفة.</div>
+<button class="btn btn-primary" type="submit" id="em-submit" style="width:100%">إرسال طلب المساعدة</button>
+<p id="em-message" role="status" aria-live="polite"></p>
+</form></section>
+<section class="emergency-card"><h2>طلباتي السابقة</h2><p class="emergency-muted">تابع حالة طلبات المساعدة اللي أرسلتها.</p><div id="emergency-my-requests" class="emergency-list">جاري التحميل...</div></section>
+</div></main><footer id="site-footer"></footer>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="js/config.js"></script><script src="js/supabase.js"></script><script src="js/layout.js"></script><script src="js/emergency.js"></script>
+</body></html>

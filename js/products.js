@@ -374,17 +374,37 @@
 
     // 3. CATEGORIES PAGE
     const catsPageGrid = document.getElementById("all-categories-grid");
-    if (catsPageGrid && db) {
-      const { data } = await db.from("categories").select("*").eq("is_active", true).order("sort_order");
-      catsPageGrid.innerHTML = (data || [])
-        .map(
-          (c) => `
-        <a href="products.html?category=${encodeURIComponent(c.slug)}" class="category-card">
-          <div class="category-icon">${c.image_url ? `<img src="${window.escHtml(c.image_url)}" style="width:100%;height:100%;object-fit:cover;">` : "⚙️"}</div>
-          <strong>${window.escHtml(locale === "ar" ? c.name_ar : c.name_en)}</strong>
-        </a>`
-        )
-        .join("");
+    if (catsPageGrid) {
+      catsPageGrid.innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center;padding:24px;">جاري تحميل الأقسام...</div>';
+      if (!db) {
+        catsPageGrid.innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center;padding:24px;">تعذر الاتصال بقاعدة البيانات. حدّث الصفحة أو حاول مرة أخرى.</div>';
+      } else {
+        try {
+          const { data, error } = await db.from("categories")
+            .select("id,slug,name_ar,name_en,image_url,sort_order")
+            .eq("is_active", true)
+            .order("sort_order", { ascending: true });
+          if (error) throw error;
+          if (!data || data.length === 0) {
+            catsPageGrid.innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center;padding:24px;">لا توجد أقسام مفعّلة حاليًا.</div>';
+          } else {
+            catsPageGrid.innerHTML = data.map((cat) => {
+              const name = locale === "ar" ? cat.name_ar : (cat.name_en || cat.name_ar);
+              const icon = categoryIcon(cat.slug, name);
+              return `<a href="products.html?category=${encodeURIComponent(cat.slug)}" class="category-card" aria-label="${window.escHtml(name)}">
+                <div class="category-icon">${cat.image_url ? `<img src="${window.escHtml(cat.image_url)}" alt="" loading="lazy" style="width:100%;height:100%;object-fit:cover;">` : icon}</div>
+                <strong>${window.escHtml(name)}</strong>
+                <span class="category-card-hint">${locale === "ar" ? "عرض القطع" : "Browse parts"} ←</span>
+              </a>`;
+            }).join("");
+            const accordion = catsPageGrid.closest("details");
+            if (accordion) accordion.open = true;
+          }
+        } catch (error) {
+          console.error("CARAK categories load failed:", error);
+          catsPageGrid.innerHTML = '<div class="card" style="grid-column:1/-1;text-align:center;padding:24px;">حصلت مشكلة أثناء تحميل الأقسام. حاول تحديث الصفحة، ولو استمرت المشكلة راجع اتصال Supabase وصلاحيات قراءة الأقسام.</div>';
+        }
+      }
     }
 
     // 4. PRODUCT DETAILS PAGE
