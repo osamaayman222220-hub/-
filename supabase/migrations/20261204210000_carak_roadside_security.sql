@@ -83,5 +83,5 @@ $$;
 
 drop trigger if exists trg_guard_roadside_request_write on public.roadside_requests;
 create trigger trg_guard_roadside_request_write
-before insert or update on public.roadside_requests
+before update on public.roadside_requests
 for each row execute function public.guard_roadside_request_write();
