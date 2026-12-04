@@ -366,15 +366,21 @@
         return;
       }
 
-      list.innerHTML = notifs.map(n => `
-        <div style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #f1f5f9;${!n.is_read ? "background:#fffbeb;border-radius:8px;padding:10px;" : ""}">
-          <span style="font-size:20px;">${n.type === "order" ? "📦" : n.type === "promo" ? "🎁" : "🔔"}</span>
+      list.innerHTML = notifs.map(n => {
+        const title = locale === "ar" ? (n.title_ar || "إشعار جديد") : (n.title_en || "New notification");
+        const body = locale === "ar" ? (n.body_ar || "") : (n.body_en || "");
+        const target = typeof n.link_url === "string" && n.link_url.startsWith("/") ? n.link_url : "#";
+        return `
+        <a href="${window.escHtml(target)}" style="display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid #f1f5f9;text-decoration:none;color:inherit;${!n.is_read ? "background:#fffbeb;border-radius:8px;padding:10px;" : ""}">
+          <span style="font-size:20px;">${target.includes("order") ? "📦" : "🔔"}</span>
           <div style="flex:1;">
-            <div style="font-size:13px;font-weight:${n.is_read ? "normal" : "700"};">${window.escHtml(n.message)}</div>
-            <div style="font-size:11px;color:#94a3b8;margin-top:4px;">${new Date(n.created_at).toLocaleString("ar-EG")}</div>
+            <div style="font-size:13px;font-weight:${n.is_read ? "normal" : "700"};">${window.escHtml(title)}</div>
+            <div style="font-size:12px;color:#475569;margin-top:3px;">${window.escHtml(body)}</div>
+            <div style="font-size:11px;color:#94a3b8;margin-top:4px;">${new Date(n.created_at).toLocaleString(locale === "ar" ? "ar-EG" : "en-GB")}</div>
           </div>
           ${!n.is_read ? `<span style="width:8px;height:8px;background:#dc2626;border-radius:50%;flex-shrink:0;margin-top:5px;"></span>` : ""}
-        </div>`).join("");
+        </a>`;
+      }).join("");
     }
 
     function renderAddresses(addresses, db, userId) {
