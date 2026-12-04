@@ -15,7 +15,17 @@
       <h1 style="margin:0;">🔧 خدمات السيارات الاحترافية</h1>
       <p style="color:#cbd5e1;margin:8px 0 0;">احجز صيانة سيارتك، تركيب قطع الغيار، تغيير الزيوت، أو الفحص الشامل أونلاين.</p>
     </div>
-    <div id="services-page-grid" class="services-grid"></div>
+    <details class="service-catalog">
+      <summary class="service-catalog-toggle">
+        <span class="service-catalog-icon" aria-hidden="true">🔧</span>
+        <span class="service-catalog-copy">
+          <strong data-ar="كل خدمات السيارات" data-en="All Car Services">كل خدمات السيارات</strong>
+          <small data-ar="اضغط لعرض خدمات الصيانة والحجز" data-en="Tap to view maintenance and booking services">اضغط لعرض خدمات الصيانة والحجز</small>
+        </span>
+        <span class="service-catalog-action" aria-hidden="true">⌄</span>
+      </summary>
+      <div id="services-page-grid" class="services-grid service-catalog-grid"></div>
+    </details>
   </main>
 
   <!-- Booking Modal -->
