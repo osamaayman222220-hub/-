@@ -22,15 +22,15 @@
         <div style="display:flex;flex-direction:column;gap:14px;font-size:14px;">
           <div style="padding:14px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0;">
             <strong>📞 الهاتف الموحد</strong>
-            <div id="contact-phone" dir="ltr" style="margin-top:4px;font-weight:800;color:#0b172a;">+20 100 000 0000</div>
+            <div id="contact-phone" dir="ltr" style="margin-top:4px;font-weight:800;color:#0b172a;">يُعرض من إعدادات المنصة</div>
           </div>
           <div style="padding:14px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0;">
             <strong>💬 واتساب المبيعات والدعم</strong>
-            <div id="contact-whatsapp" dir="ltr" style="margin-top:4px;font-weight:800;color:#059669;">+20 100 000 0000</div>
+            <div id="contact-whatsapp" dir="ltr" style="margin-top:4px;font-weight:800;color:#059669;">يُعرض من إعدادات المنصة</div>
           </div>
           <div style="padding:14px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0;">
             <strong>✉️ البريد الإلكتروني</strong>
-            <div id="contact-email" style="margin-top:4px;font-weight:700;color:#0b172a;">support@carak.eg</div>
+            <div id="contact-email" style="margin-top:4px;font-weight:700;color:#0b172a;">يُعرض من إعدادات المنصة</div>
           </div>
           <div style="padding:14px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0;">
             <strong>📍 العنوان</strong>
@@ -88,18 +88,34 @@
         if (addr) document.getElementById("contact-address").textContent = addr;
       }
 
-      document.getElementById("contact-form")?.addEventListener("submit", (e) => {
+      document.getElementById("contact-form")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const name = document.getElementById("ct-name").value.trim();
         const phone = document.getElementById("ct-phone").value.trim();
         const subj = document.getElementById("ct-subject").value;
         const body = document.getElementById("ct-body").value.trim();
-        const wa = (settings?.whatsapp || "201000000000").replace(/[^0-9]/g, "");
+        const db = window.carakDb;
+        const user = await window.getCurrentUser();
+        let ticketMsg = "";
+        if (db && user) {
+          const tkNum = "TK-" + Date.now().toString(36).toUpperCase();
+          const { error } = await db.from("support_tickets").insert({
+            ticket_number: tkNum,
+            user_id: user.id,
+            name,
+            phone,
+            subject: subj,
+            message: body,
+          });
+          if (!error) ticketMsg = `تم تسجيل تذكرة الدعم رقم <strong>${tkNum}</strong> في حسابك. `;
+        }
+        const wa = (settings?.whatsapp || "").replace(/[^0-9]/g, "");
         const text = encodeURIComponent(`مرحباً CARAK\nالاسم: ${name}\nالموبايل: ${phone}\nالموضوع: ${subj}\n\n${body}`);
         const msgBox = document.getElementById("contact-msg");
         msgBox.className = "alert alert-success";
         msgBox.style.display = "block";
-        msgBox.innerHTML = `تم تجهيز رسالتك! <a href="https://wa.me/${wa}?text=${text}" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:800;">اضغط هنا للإرسال الفوري عبر واتساب</a>`;
+        msgBox.innerHTML = `${ticketMsg}${wa ? `<a href="https://wa.me/${wa}?text=${text}" target="_blank" rel="noopener" style="text-decoration:underline;font-weight:800;">إرسال عبر واتساب</a>` : "تم استلام رسالتك."}`;
+        e.target.reset();
       });
     });
   </script>

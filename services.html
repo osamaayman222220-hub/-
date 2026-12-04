@@ -11,11 +11,21 @@
   <header id="site-header"></header>
 
   <main class="container section">
+    <div id="ad-slot-services"></div>
     <div class="card" style="background:#0b172a;color:#fff;margin-bottom:28px;">
-      <h1 style="margin:0;">🔧 خدمات السيارات الاحترافية</h1>
-      <p style="color:#cbd5e1;margin:8px 0 0;">احجز صيانة سيارتك، تركيب قطع الغيار، تغيير الزيوت، أو الفحص الشامل أونلاين.</p>
+      <h1 style="margin:0;">🔧 الورش ومراكز الصيانة وخدمات السيارات</h1>
+      <p style="color:#cbd5e1;margin:8px 0 0;">احجز صيانة سيارتك، تركيب قطع الغيار، أو اختر أقرب ورشة موثقة وقارن الأسعار.</p>
     </div>
+    <h2 class="section-title" style="margin-bottom:16px;">خدمات CARAK المعتمدة</h2>
     <div id="services-page-grid" class="services-grid"></div>
+
+    <div style="margin-top:42px;">
+      <div class="section-head">
+        <h2 class="section-title">🏭 الورش ومراكز الصيانة الموثقة</h2>
+        <input type="text" id="ws-filter-gov" class="form-control" style="max-width:220px;" placeholder="تصفية بالمحافظة (مثال: القاهرة)">
+      </div>
+      <div id="workshops-grid" class="services-grid"></div>
+    </div>
   </main>
 
   <!-- Booking Modal -->
@@ -26,6 +36,11 @@
         <button type="button" id="close-booking-modal" class="btn btn-outline btn-sm">✕</button>
       </div>
       <form id="booking-form" style="display:flex;flex-direction:column;gap:10px;">
+        <select id="bk-location-type" class="form-control">
+          <option value="workshop">مكان الخدمة: مركز الصيانة / الورشة</option>
+          <option value="home">مكان الخدمة: منزل العميل</option>
+          <option value="roadside_location">مكان الخدمة: موقع السيارة الحالي</option>
+        </select>
         <input type="text" id="bk-car" required class="form-control" placeholder="بيانات السيارة (الماركة / الموديل / السنة)">
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <input type="date" id="bk-date" required class="form-control">
@@ -34,7 +49,11 @@
         <input type="text" id="bk-gov" required class="form-control" value="القاهرة" placeholder="المحافظة">
         <input type="text" id="bk-address" required class="form-control" placeholder="العنوان أو الفرع المفضل">
         <input type="tel" id="bk-phone" required class="form-control" placeholder="رقم الموبايل">
-        <textarea id="bk-notes" class="form-control" rows="2" placeholder="ملاحظات إضافية"></textarea>
+        <textarea id="bk-notes" class="form-control" rows="2" placeholder="وصف المشكلة / ملاحظات إضافية"></textarea>
+        <div>
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">صور المشكلة (اختياري):</label>
+          <input type="file" id="bk-images" multiple accept="image/*" class="form-control">
+        </div>
         <button type="submit" class="btn btn-primary">تأكيد الحجز</button>
       </form>
     </div>

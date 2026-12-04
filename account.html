@@ -31,7 +31,14 @@
 
     <!-- Personal Info -->
     <div class="card">
-      <h2 style="margin-top:0;">👤 البيانات الشخصية</h2>
+      <h2 style="margin-top:0;">👤 البيانات الشخصية والصورة</h2>
+      <div style="display:flex;align-items:center;gap:16px;margin-bottom:16px;flex-wrap:wrap;">
+        <img id="prof-avatar-img" src="https://ui-avatars.com/api/?name=CARAK&background=0b172a&color=fff" alt="Avatar" style="width:72px;height:72px;border-radius:50%;object-fit:cover;border:2px solid #e2e8f0;">
+        <div>
+          <label style="font-size:12px;font-weight:700;display:block;margin-bottom:4px;">تغيير الصورة الشخصية</label>
+          <input type="file" id="prof-avatar-input" accept="image/png,image/jpeg,image/webp" class="form-control" style="max-width:280px;">
+        </div>
+      </div>
       <form id="profile-form" style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;">
         <div>
           <label style="font-size:12px;font-weight:600;color:#64748b;">البريد الإلكتروني</label>
@@ -118,6 +125,15 @@
         <button type="submit" class="btn btn-navy btn-sm">+ إضافة سيارة</button>
       </form>
       <div id="saved-cars-list" style="display:grid;grid-template-columns:repeat(2,1fr);gap:12px;"></div>
+    </div>
+
+    <!-- Service Bookings -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+        <h2 style="margin:0;">🔧 طلبات الصيانة والخدمات</h2>
+        <a href="services.html" class="btn btn-outline btn-sm">+ حجز خدمة جديدة</a>
+      </div>
+      <div id="account-bookings-list" style="display:flex;flex-direction:column;gap:10px;"></div>
     </div>
 
     <!-- Change Password -->
