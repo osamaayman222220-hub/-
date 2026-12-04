@@ -263,7 +263,7 @@
       footerEl.innerHTML = `
         <div class="footer-trust">
           <div class="container footer-trust-grid">
-            <div><strong>🛡️ ${locale === "ar" ? "قطع غيار أصلية ومضمونة" : "100% Genuine Parts"}</strong><div style="font-size:12px;color:#94a3b8;">${locale === "ar" ? "ضمان حقيقي واستبدال خلال 14 يوم" : "14-day return policy"}</div></div>
+            <div><strong>🛡️ ${locale === "ar" ? "تفاصيل المنتج والضمان" : "Product and warranty details"}</strong><div style="font-size:12px;color:#94a3b8;">${locale === "ar" ? "راجع بيانات كل منتج قبل الطلب" : "Check each product details before ordering"}</div></div>
             <div><strong>🚚 ${locale === "ar" ? "شحن سريع لجميع المحافظات" : "Nationwide Delivery"}</strong><div style="font-size:12px;color:#94a3b8;">${locale === "ar" ? "القاهرة، الجيزة، الإسكندرية وكافة المحافظات" : "All Egypt Governorates"}</div></div>
             <div><strong>💳 ${locale === "ar" ? "طرق دفع مرنة" : "Flexible Payments"}</strong><div style="font-size:12px;color:#94a3b8;">${locale === "ar" ? "عند الاستلام • Vodafone Cash • InstaPay" : "COD • Vodafone Cash • InstaPay"}</div></div>
           </div>
