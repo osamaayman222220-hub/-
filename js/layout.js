@@ -186,11 +186,11 @@
     const settings = await window.getSiteSettings();
     const phone = settings?.phone || "";
     const email = settings?.email || "";
-    const address = locale === "ar" ? (settings?.address_ar || "القاهرة، مصر") : (settings?.address_en || "Cairo, Egypt");
+    const address = locale === "ar" ? (settings?.address_ar || "غير متاح حاليًا") : (settings?.address_en || "Not available yet");
     const policy =
       locale === "ar"
-        ? settings?.return_policy_ar || "يمكنك استبدال أو استرجاع قطع الغيار خلال 14 يوماً من تاريخ الاستلام."
-        : settings?.return_policy_en || "Parts can be returned within 14 days in original condition.";
+        ? settings?.return_policy_ar || "يرجى مراجعة سياسة الاستبدال والاسترجاع قبل تأكيد الطلب."
+        : settings?.return_policy_en || "Please review the return policy before confirming your order.";
 
     const headerEl = document.getElementById("site-header");
     if (headerEl) {
@@ -264,7 +264,7 @@
         <div class="footer-trust">
           <div class="container footer-trust-grid">
             <div><strong>🛡️ ${locale === "ar" ? "تفاصيل المنتج والضمان" : "Product and warranty details"}</strong><div style="font-size:12px;color:#94a3b8;">${locale === "ar" ? "راجع بيانات كل منتج قبل الطلب" : "Check each product details before ordering"}</div></div>
-            <div><strong>🚚 ${locale === "ar" ? "شحن سريع لجميع المحافظات" : "Nationwide Delivery"}</strong><div style="font-size:12px;color:#94a3b8;">${locale === "ar" ? "القاهرة، الجيزة، الإسكندرية وكافة المحافظات" : "All Egypt Governorates"}</div></div>
+            <div><strong>🚚 ${locale === "ar" ? "تفاصيل التوصيل" : "Delivery details"}</strong><div style="font-size:12px;color:#94a3b8;">${locale === "ar" ? "تختلف الخيارات حسب المنتج والعنوان وتظهر قبل تأكيد الطلب." : "Options depend on the product and address and are shown before order confirmation."}</div></div>
             <div><strong>💳 ${locale === "ar" ? "طرق دفع مرنة" : "Flexible Payments"}</strong><div style="font-size:12px;color:#94a3b8;">${locale === "ar" ? "عند الاستلام • Vodafone Cash • InstaPay" : "COD • Vodafone Cash • InstaPay"}</div></div>
           </div>
         </div>
@@ -290,9 +290,9 @@
           <div>
             <h4 style="color:#fff;margin-top:0;">${locale === "ar" ? "تواصل معنا" : "Contact"}</h4>
             <div style="font-size:13px;display:flex;flex-direction:column;gap:6px;">
-              <span dir="ltr">📞 ${window.escHtml(phone)}</span>
-              <span>✉️ ${window.escHtml(email)}</span>
-              <span>📍 ${window.escHtml(address)}</span>
+              ${phone ? `<span dir="ltr">📞 ${window.escHtml(phone)}</span>` : ""}
+              ${email ? `<span>✉️ ${window.escHtml(email)}</span>` : ""}
+              ${address ? `<span>📍 ${window.escHtml(address)}</span>` : ""}
             </div>
           </div>
         </div>
@@ -306,34 +306,12 @@
       widget.id = "carak-contact-widget";
       widget.className = "carak-contact-widget";
       widget.innerHTML = `
-        <div class="carak-contact-links" id="carak-contact-links" hidden>
-          <a class="carak-social-link carak-whatsapp" href="#" aria-label="WhatsApp" title="WhatsApp" data-contact-placeholder="whatsapp">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 3.5A11.8 11.8 0 0 0 2 17.7L.5 23.5l6-1.6A11.8 11.8 0 0 0 23.5 11a11.7 11.7 0 0 0-3-7.5ZM12 21a9.8 9.8 0 0 1-5-1.4l-.4-.2-3.5.9.9-3.4-.2-.4A9.8 9.8 0 1 1 12 21Zm5.4-7.3c-.3-.2-1.7-.9-2-.9s-.5-.2-.7.2-.8.9-1 1.1-.4.2-.7.1a8 8 0 0 1-2.4-1.5 9 9 0 0 1-1.7-2.1c-.2-.3 0-.5.2-.7l.5-.6.2-.5-.1-.5-.9-2c-.2-.5-.5-.4-.7-.4h-.6c-.2 0-.5.1-.8.4s-1 1-1 2.3 1 2.7 1.2 2.9a11 11 0 0 0 4.2 4c.6.3 1.1.5 1.5.6.6.2 1.2.2 1.7.1.5-.1 1.7-.7 1.9-1.4.2-.7.2-1.3.1-1.4-.1-.1-.3-.2-.6-.4Z"/></svg>
-          </a>
-          <a class="carak-social-link carak-facebook" href="#" aria-label="Facebook" title="Facebook" data-contact-placeholder="facebook">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.4-.1-2.4 0-4.1 1.5-4.1 4.2v2.3H7.6V13h2.7v8h3.2Z"/></svg>
-          </a>
-          <a class="carak-social-link carak-instagram" href="#" aria-label="Instagram" title="Instagram" data-contact-placeholder="instagram">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 2h9A5.5 5.5 0 0 1 22 7.5v9a5.5 5.5 0 0 1-5.5 5.5h-9A5.5 5.5 0 0 1 2 16.5v-9A5.5 5.5 0 0 1 7.5 2Zm0 2A3.5 3.5 0 0 0 4 7.5v9A3.5 3.5 0 0 0 7.5 20h9a3.5 3.5 0 0 0 3.5-3.5v-9A3.5 3.5 0 0 0 16.5 4h-9ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6Zm5.3-3.5a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4Z"/></svg>
-          </a>
-        </div>
-        <button type="button" class="carak-contact-toggle" id="carak-contact-toggle" aria-label="${locale === "ar" ? "اتصل بنا" : "Contact us"}" aria-expanded="false" aria-controls="carak-contact-links">
+        <a class="carak-contact-toggle" href="${prefix}contact.html" aria-label="${locale === "ar" ? "اتصل بنا" : "Contact us"}">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 10.8a15.5 15.5 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.2 11 11 0 0 0 3.4.5 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17.8 17.8 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1 11 11 0 0 0 .5 3.4 1 1 0 0 1-.2 1l-2.2 2.4Z"/></svg>
           <span>${locale === "ar" ? "اتصل بنا" : "Contact"}</span>
-        </button>
+        </a>
       `;
       document.body.appendChild(widget);
-      const toggle = widget.querySelector("#carak-contact-toggle");
-      const links = widget.querySelector("#carak-contact-links");
-      toggle.addEventListener("click", () => {
-        const opening = links.hidden;
-        links.hidden = !opening;
-        toggle.setAttribute("aria-expanded", String(opening));
-        widget.classList.toggle("is-open", opening);
-      });
-      widget.querySelectorAll("[data-contact-placeholder]").forEach(link => {
-        link.addEventListener("click", event => event.preventDefault());
-      });
     }
 
     updateHeaderBadges();
