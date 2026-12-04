@@ -197,8 +197,9 @@
     const settings = await window.getSiteSettings();
     const phone = settings?.phone || "+20 100 000 0000";
     const email = settings?.email || "support@carak.eg";
-    const whatsappNumber = String(settings?.whatsapp || phone || "").replace(/[^0-9]/g, "");
-    const whatsappUrl = whatsappNumber ? "https://wa.me/" + whatsappNumber : "";
+    const whatsappNumber = String(settings?.whatsapp || "").replace(/[^0-9]/g, "");
+    const whatsappIsPlaceholder = !whatsappNumber || whatsappNumber === "201000000000";
+    const whatsappUrl = whatsappIsPlaceholder ? "" : "https://wa.me/" + whatsappNumber;
     const address = locale === "ar" ? (settings?.address_ar || "القاهرة، مصر") : (settings?.address_en || "Cairo, Egypt");
     const policy =
       locale === "ar"
